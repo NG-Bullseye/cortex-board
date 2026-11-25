@@ -98,12 +98,6 @@ export class DocsPage {
       description: 'Google Drive access',
       tools: ['gdrive__list', 'gdrive__download'],
     },
-    {
-      name: 'location-osm',
-      type: 'mcp',
-      description: 'Geocoding via OpenStreetMap',
-      tools: ['location__geocode'],
-    },
   ];
 
   agents: SystemNode[] = [
