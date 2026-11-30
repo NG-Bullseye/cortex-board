@@ -51,7 +51,7 @@ Guarantees
   carries no `<PREFIX>-NN` (or has no content at all) is neither matched nor
   trashed.
 
-Reuse: like migrate_md_to_todoist this is config-parametrized — a maintenance /
+Reuse: this is config-parametrized — a maintenance /
 security board is just another `--board` once its BoardConfig exists.
 
 Usage
