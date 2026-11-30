@@ -15,7 +15,7 @@ Der Flow: zwei Faces (MCP für Claude, REST für die App) rufen die Fassade `tic
 | # | Modul | Eingang | Ausgang | Bedingung | Stellschraube | Innenleben |
 |---|---|---|---|---|---|---|
 | 1 | MCP-Face | Tool-Call (stdio) | Aufruf Fassade | — | — | `server.py:82` |
-| 1 | REST-Face + App-Host | HTTP `:8930` | Aufruf Fassade, `app/www` | Unit `cortex-board-api` | `CORTEX_BOARD_PORT`, `CORTEX_BOARD_WWW` | `api.py:41` |
+| 1 | REST-Face + App-Host | HTTP `:8930` | Aufruf Fassade, `app/www` | Unit `systemd/cortex-board-api.service` (Symlink nach `~/.config/systemd/user`, `PATH` mit `%h/.local/bin` für `token-usage`) | `CORTEX_BOARD_PORT`, `CORTEX_BOARD_WWW` | `api.py:41` |
 | 2 | Fassade | Board-Operation | Backend-Instanz | — | `BOARD_BACKEND` | `tickets_source.py:49` |
 | 3 | GitHub-Backend (Default) | Operation | Issue in `NG-Bullseye/cortex` via `gh` | `BOARD_BACKEND=github` | `config.py:343` | `github_backend.py:88` |
 | 3 | Markdown-Backend (Legacy) | Operation | `.md`-Datei | `BOARD_BACKEND=markdown` | `CORTEX_TICKETS_DIR` | `backend.py:63` |
@@ -89,6 +89,6 @@ Weiteres: Betrieb und Board-Agent in `README.md`.
 | Art | Name | Wofür | Zustand | Zuletzt benutzt |
 |---|---|---|---|---|
 | timer | `maintenance-board-mirror.timer` | Board-Mirror — spiegelt das md-Board (autoritativ) einweg nach Leos Todoist-Sicht (T-2 Phase 3) | Timer | 2026-11-23 05:00 |
-| unit | `cortex-board-api.service` | Cortex Board REST API (Kanban board for the Ionic/Capacitor app) | läuft | 2026-11-12 17:11 |
+| unit | `cortex-board-api.service` | Cortex Board REST API (Kanban board for the Ionic/Capacitor app) | läuft | 2026-11-30 22:56 |
 
 <!-- services:end -->

@@ -1,0 +1,16 @@
+[Unit]
+Description=Cortex Board REST API (Kanban board for the Ionic/Capacitor app)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/home/leona/repos/cortex-board/.venv/bin/python /home/leona/repos/cortex-board/api.py
+Environment=CORTEX_BOARD_PORT=8930
+Environment=BOARD_BACKEND=github
+# quota.py:62 calls `token-usage` by bare name; it lives in ~/.local/bin (cortex-website#41)
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
