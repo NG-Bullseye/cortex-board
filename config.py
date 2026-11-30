@@ -80,7 +80,8 @@ class BoardConfig:
     # contains this substring (Lane B). `title_tag_exclude` = skip issues
     # whose title contains this substring (Lane A, so it never re-syncs a
     # Lane B ticket into its own Todoist project). At most one of the two is
-    # set per board; sync_github_todoist.py applies whichever is set.
+    # set per board; the Todoist mirror (tools/sync_md_to_todoist.py) applies
+    # whichever is set.
     title_tag: str | None = None
     title_tag_exclude: str | None = None
 
@@ -359,7 +360,7 @@ GITHUB_CORTEX_BOARD = BoardConfig(
 # ---- GitHub-backed Cortex-B board (Lane B — same GitHub Issues source as
 #      GITHUB_CORTEX_BOARD, filtered to tickets tagged `[cortex-b]`) --------
 # NOT YET WIRED TO PRODUCTION (T-251 review-fix): the live
-# sync-github-todoist.timer (every 5min, removed 2026-11-17) invoked sync_github_todoist.py with
+# sync-github-todoist.timer (every 5min, removed 2026-11-17; script removed 2026-11-30) invoked sync_github_todoist.py with
 # no --board arg, i.e. only the default "cortex-github" (Lane A). Nothing
 # in production runs `--board cortex-b` against this github-sourced config
 # today — it's a ready-but-dormant board for whenever the GitHub-Issues-SSOT

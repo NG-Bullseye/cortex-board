@@ -25,9 +25,8 @@ Der Flow: zwei Faces (MCP für Claude, REST für die App) rufen die Fassade `tic
 
 | Modul | Eingang | Ausgang | Bedingung | Stellschraube | Innenleben |
 |---|---|---|---|---|---|
-| GitHub→Todoist-Sync (abgeschaltet) | GitHub Issues | Todoist-Projekt `boards/cortex` | läuft nicht: Unit `sync-github-todoist.timer` entfernt 2026-11-17 (war disabled, nie gelaufen, Volltext im Commit); Projekt `cortex` am 10.10.2026 geleert (#144, Einmal-Skript entfernt: `git log -- tools/close_frozen_cortex_project.py`), Rückweg `state/closed-frozen-cortex-2026-10-10.json` (je ID POST `tasks/<id>/reopen`) | — | `tools/sync_github_todoist.py:293` |
 | Quota-API (Stand 2026-11-10, pma#333) | `GET /api/quota` | Tokens je Verbraucher (`token-usage report --days 7 --json`, 5 min Prozess-Cache) + RAM/Swap je Registry-Dienst (`systemctl show` je scope; Template-Units `x@.service` über `systemctl list-units 'x@*.service'` auf Instanzen aufgelöst und summiert; `/proc/meminfo`); Titel aus `~/repos/monitor-mcp/registry.yaml`, nicht zugeordnete Sessions mit `title` = Agent-Name aus token-usage (`agent`), sonst cwd | je Request; Fehler 502 `token_usage_failed`/`systemctl_failed` | `MONITOR_REGISTRY` | `quota.py:156`, `api.py:92` |
-| Archivierung erledigter Tickets | Markdown-Board | `archive/` | manuell | — | `tools/archive_done_tickets.py:326` |
+| Archivierung erledigter Tickets | Markdown-Board | `archive/` | `maintenance-board-mirror.timer` 05:00 (`--board cortex`, `--board cerebellum --no-push`) | — | `tools/archive_done_tickets.py:326` |
 | Findings→Todoist-Mirror (Board `maintenance`) | `~/repos/maintenance/state/findings.json`, nur `active`, ohne `excluded_categories` (`pm-watchdog` = GitHub-Issue-Kopien, Leo 09.11.) | Todoist `boards/maintenance`, `MNT-<sha1(key)[:8]>`; trashes vor creates | `maintenance-board-mirror.timer` 05:00 (Unit im maintenance-Repo, davor `sync_todoist_closures.py`) | `config.py:294` `excluded_categories` | `backend.py:399`, `tools/sync_md_to_todoist.py:230` |
 
 Verifiziert 2026-10-27: 12/12 Zellen treffen (1 berichtigt). Zeile Findings→Todoist-Mirror nachgezogen 2026-11-09 (Leo 09.11. „ja behebe das alles bitte“). Token-Usage-Sampler (Timer, `token_usage.py`, `/api/token-usage`, Monitoring-Seite) 2026-11-09 entfernt, ersetzt durch Quota-API (pma#333).
@@ -60,7 +59,6 @@ Weiteres: Betrieb und Board-Agent in `README.md`.
 - `app/www/runtime.8af056472c13eb28.js` — 19
 - `tickets_source.py` — 18
 - `app/src/app/board/board.page.ts` — 18
-- `tools/sync_github_todoist.py` — 16
 
 **Interfaces** (modules/symbols imported or called from other files):
 - `app/www/runtime.8af056472c13eb28.js::a()` — used by 15 files
@@ -71,7 +69,6 @@ Weiteres: Betrieb und Board-Agent in `README.md`.
 - `app/src/app/home/home.page.ts` — used by 3 files
 - `github_backend.py` — used by 3 files
 - `tickets_source.py::_make_board()` — used by 3 files
-- `tools/sync_github_todoist.py` — used by 3 files
 - `tools/sync_md_to_todoist.py` — used by 3 files
 
 **Bus connections** (redis / route / http nodes of the house graph):

@@ -98,7 +98,7 @@ def _active_columns(cfg: BoardConfig) -> tuple[str, ...]:
 
 
 # ---- Lane filtering (T-251 review-fix) -------------------------------------
-# Mirrors sync_github_todoist.py's `_issue_in_lane` substring-check verbatim —
+# Same substring-check as the removed sync_github_todoist.py `_issue_in_lane` —
 # CORTEX_BOARD (Lane A) and CORTEX_B_BOARD (Lane B) share the same markdown
 # tickets_dir, split only by a `[cortex-b]` title tag (see config.py, T-251).
 def _card_in_lane(cfg: BoardConfig, title: str) -> bool:
