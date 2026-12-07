@@ -48,35 +48,6 @@ Kanonisch in `~/repos/speech-engine/ARCHITECTURE.md` (R1–R5); hier nicht kopie
 
 Weiteres: Betrieb und Board-Agent in `README.md`.
 
-<!-- graph:auto:start -->
-## Graph-Auto (generated 2026-11-10 by `bin/arch_auto_block.py`, do not edit by hand)
-
-**Deep Modules** (cross-file edges):
-- `todoist_backend.py` — 31
-- `config.py` — 27
-- `backend.py` — 24
-- `app/src/app/home/home.page.ts` — 20
-- `app/www/runtime.c2211e2930e9284f.js` — 19
-- `tickets_source.py` — 18
-- `app/src/app/board/board.page.ts` — 18
-
-**Interfaces** (modules/symbols imported or called from other files):
-- `app/www/runtime.c2211e2930e9284f.js::a()` — used by 15 files
-- `config.py` — used by 8 files
-- `todoist_backend.py` — used by 7 files
-- `backend.py` — used by 5 files
-- `tickets_source.py` — used by 4 files
-- `app/src/app/home/home.page.ts` — used by 3 files
-- `github_backend.py` — used by 3 files
-- `tickets_source.py::_make_board()` — used by 3 files
-- `tools/sync_md_to_todoist.py` — used by 3 files
-
-**Bus connections** (redis / route / http nodes of the house graph):
-- `http:8765` ← `app/src/app/docs/docs.page.ts`
-- `http:8900` ← `app/src/app/docs/docs.page.ts`
-- `http:8903` ← `app/src/app/docs/docs.page.ts`
-- `http:8930` ← `app/src/environments/environment.ts`
-<!-- graph:auto:end -->
 
 <!-- services:begin -->
 ## Aktive Services
