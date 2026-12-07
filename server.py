@@ -35,7 +35,7 @@ LOG_FILE = LOG_DIR / "server.log"
 
 # Rotations-Schwelle + Anzahl gehaltener Alt-Files. Defaults konservativ,
 # per env override-fähig (systemweite Angleichung ohne Code-Change).
-# Semantik bewusst 1:1 gespiegelt zu watchdog/slog.py (T-164 PR-1) — cortex-board
+# Semantik bewusst 1:1 gespiegelt zu watchdog/tools/slog.py (T-164 PR-1) — cortex-board
 # ist ein separates Repo mit eigenem venv, kann also nicht importieren; eine
 # akzeptierte Cross-Repo-Kopie statt eines pip-Pakets (YAGNI-deferred).
 SLOG_MAX_BYTES = int(os.environ.get("SLOG_MAX_BYTES", 1_048_576))  # 1 MiB
