@@ -265,7 +265,7 @@ CEREBELLUM_BOARD = BoardConfig(
 
 
 # ---- Maintenance board (findings.json source, MNT-<hash> ids) ---------------
-# The maintenance scanner (~/repos/maintenance/scan.py) writes a single
+# The maintenance scanner (~/repos/maintenance/bin/scan.py) writes a single
 # state/findings.json (dict keyed by a stable `key`; each value carries
 # severity ∈ {critical,warn,info}, title, detail, suggestion, active(bool), …).
 # This board projects the *active* findings into Leo's Todoist as a sibling

@@ -81,7 +81,7 @@ Journal-Grep von Hand (wie beim toten `sync-github-todoist`-Timer, der 3 Tage un
    geparkt laut Kommentaren, aber nirgends als "geparkt" markiert außer im Docstring).
 5. **Kein Alarming bei Sync-Fail (neu, offen):** Befund 5 — ein `-`-isolierter Fail ist unsichtbar,
    bis jemand von Hand ins Journal schaut. Kein Todoist-Sync-Fail erzeugt ein Watchdog-Finding.
-6. **scan.py-Fehlklassifikation:** in `maintenance/scan.py` selbst findet keine Severity-Vergabe
+6. **scan.py-Fehlklassifikation:** in `maintenance/bin/scan.py` selbst findet keine Severity-Vergabe
    statt (`severity` wird nur aus `findings.json` durchgereicht, Zeile 94) — die Klassifikation
    passiert im separaten `maintenance-curate.timer` (`curate.py`, stündlich, Sonnet-Veredelung).
    Für eine belastbare Aussage zu falsch klassifizierten Findings bräuchte es ein eigenes,
