@@ -2,23 +2,23 @@
 
 ## Graph
 
-> Stand 2026-12-07 06:35 · geprüft gegen 31abd26 · NG-Bullseye/project-manager-agent#327
+> Stand 2026-12-07 21:40 · geprüft gegen 76432e2 (+ src/-Umzug builder-agent#11) · NG-Bullseye/project-manager-agent#327
 
 ### Knoten
 | id | Art | Stelle | was er tut |
 |---|---|---|---|
-| mcp | Schritt | `~/repos/cortex-board/server.py::FastMCP("board")` | MCP-Face für Claude über stdio, Tools wie `get_board` |
-| api | Schritt | `~/repos/cortex-board/api.py::FastAPI(title="Cortex` | REST-Face auf `:8930`, hostet die App aus `app/www` |
-| facade | Schritt | `~/repos/cortex-board/tickets_source.py::read_board` | Fassade: gleiche Signaturen für jedes Backend |
-| make | Entscheidung | `~/repos/cortex-board/tickets_source.py::_make_board` | wählt genau ein Backend nach `BOARD_BACKEND`, Default `github` |
-| config | Schritt | `~/repos/cortex-board/config.py::GITHUB_CORTEX_BOARD` | `BoardConfig` je Board: Repo, Spalten, Ausschlüsse |
-| github | Ausgang | `~/repos/cortex-board/github_backend.py::GitHubBackend` | Issues in `NG-Bullseye/cortex` über `gh` |
-| markdown | Ausgang | `~/repos/cortex-board/backend.py::MarkdownBackend` | Legacy: Tickets als `.md`-Dateien |
-| todoist | Ausgang | `~/repos/cortex-board/todoist_backend.py::TodoistBackend` | Tickets als Todoist-Tasks |
-| quota | Schritt | `~/repos/cortex-board/quota.py::report` | Tokens je Verbraucher und RAM/Swap je Registry-Dienst |
-| findings | Schritt | `~/repos/cortex-board/backend.py::FindingsBackend` | liest `maintenance/state/findings.json`, nur `active` |
-| mirror | Ausgang | `~/repos/cortex-board/tools/sync_md_to_todoist.py::sync` | spiegelt Karten nach Todoist `boards/maintenance`, trash vor create |
-| archive | Ausgang | `~/repos/cortex-board/tools/archive_done_tickets.py::main` | verschiebt erledigte Markdown-Tickets nach `archive/` |
+| mcp | Schritt | `~/repos/cortex-board/src/server.py::FastMCP("board")` | MCP-Face für Claude über stdio, Tools wie `get_board` |
+| api | Schritt | `~/repos/cortex-board/src/api.py::FastAPI(title="Cortex` | REST-Face auf `:8930`, hostet die App aus `app/www` |
+| facade | Schritt | `~/repos/cortex-board/src/tickets_source.py::read_board` | Fassade: gleiche Signaturen für jedes Backend |
+| make | Entscheidung | `~/repos/cortex-board/src/tickets_source.py::_make_board` | wählt genau ein Backend nach `BOARD_BACKEND`, Default `github` |
+| config | Schritt | `~/repos/cortex-board/src/config.py::GITHUB_CORTEX_BOARD` | `BoardConfig` je Board: Repo, Spalten, Ausschlüsse |
+| github | Ausgang | `~/repos/cortex-board/src/github_backend.py::GitHubBackend` | Issues in `NG-Bullseye/cortex` über `gh` |
+| markdown | Ausgang | `~/repos/cortex-board/src/backend.py::MarkdownBackend` | Legacy: Tickets als `.md`-Dateien |
+| todoist | Ausgang | `~/repos/cortex-board/src/todoist_backend.py::TodoistBackend` | Tickets als Todoist-Tasks |
+| quota | Schritt | `~/repos/cortex-board/src/quota.py::report` | Tokens je Verbraucher und RAM/Swap je Registry-Dienst |
+| findings | Schritt | `~/repos/cortex-board/src/backend.py::FindingsBackend` | liest `maintenance/state/findings.json`, nur `active` |
+| mirror | Ausgang | `~/repos/cortex-board/src/tools/sync_md_to_todoist.py::sync` | spiegelt Karten nach Todoist `boards/maintenance`, trash vor create |
+| archive | Ausgang | `~/repos/cortex-board/src/tools/archive_done_tickets.py::main` | verschiebt erledigte Markdown-Tickets nach `archive/` |
 
 ### Kanten
 | von | nach | was fließt | Bedingung | Modus |
@@ -37,13 +37,13 @@
 
 ## Lesefassung
 
-> Stand 2026-12-07 06:35 · geprüft gegen 31abd26
+> Stand 2026-12-07 21:40 · geprüft gegen 76432e2 (+ src/-Umzug builder-agent#11)
 
 **Thema und Überblick.** cortex-board ist das Ticket-Board des Hauses: Claude und die App lesen und schreiben Tickets, das Board projiziert sie aus genau einem Backend. Zwei Faces rufen eine Fassade, die Fassade wählt ein Backend; daneben laufen Quota-Ansicht und zwei Timer-Pflegeläufe. Drei Schichten: Faces, Fassade, Backends.
 
-**Schicht 1, Faces.** `server.py` ist das MCP-Face (FastMCP `board`, stdio) für Claude-Sessions. `api.py` ist das REST-Face auf `:8930` (Unit `cortex-board-api.service`) und hostet die Ionic-App aus `app/www`. Keines der Faces kennt ein Backend.
+**Schicht 1, Faces.** `src/server.py` ist das MCP-Face (FastMCP `board`, stdio) für Claude-Sessions. `src/api.py` ist das REST-Face auf `:8930` (Unit `cortex-board-api.service`) und hostet die Ionic-App aus `app/www`. Keines der Faces kennt ein Backend.
 
-**Schicht 2, Fassade.** `tickets_source.py` hält Modul-Globals und Signaturen, die für jedes Backend gleich sind. `_make_board` baut beim ersten Zugriff das Backend nach `BOARD_BACKEND` (Default `github`) mit der `BoardConfig` aus `config.py`.
+**Schicht 2, Fassade.** `src/tickets_source.py` hält Modul-Globals und Signaturen, die für jedes Backend gleich sind. `_make_board` baut beim ersten Zugriff das Backend nach `BOARD_BACKEND` (Default `github`) mit der `BoardConfig` aus `src/config.py`.
 
 **Schicht 3, Backends.** Das GitHub-Backend schreibt Issues in `NG-Bullseye/cortex` über `gh` und ist die Quelle der Wahrheit. Markdown-Backend (Legacy, `.md`-Dateien) und Todoist-Backend bleiben wählbar.
 
@@ -61,20 +61,20 @@
 
 | # | Modul | Eingang | Ausgang | Bedingung | Stellschraube | Innenleben |
 |---|---|---|---|---|---|---|
-| 1 | MCP-Face | Tool-Call (stdio) | Aufruf Fassade | — | — | `server.py:82` |
-| 1 | REST-Face + App-Host | HTTP `:8930` | Aufruf Fassade, `app/www` | Unit `systemd/cortex-board-api.service` (Symlink nach `~/.config/systemd/user`, `PATH` mit `%h/.local/bin` für `token-usage`) | `CORTEX_BOARD_PORT`, `CORTEX_BOARD_WWW` | `api.py:42` |
-| 2 | Fassade | Board-Operation | Backend-Instanz | — | `BOARD_BACKEND` | `tickets_source.py:49` |
-| 3 | GitHub-Backend (Default) | Operation | Issue in `NG-Bullseye/cortex` via `gh` | `BOARD_BACKEND=github` | `config.py:306` | `github_backend.py:88` |
-| 3 | Markdown-Backend (Legacy) | Operation | `.md`-Datei | `BOARD_BACKEND=markdown` | `CORTEX_TICKETS_DIR` | `backend.py:63` |
-| 3 | Todoist-Backend | Operation | Todoist-Task | `BOARD_BACKEND=todoist` | — | `todoist_backend.py:178` |
+| 1 | MCP-Face | Tool-Call (stdio) | Aufruf Fassade | — | — | `src/server.py:82` |
+| 1 | REST-Face + App-Host | HTTP `:8930` | Aufruf Fassade, `app/www` | Unit `systemd/cortex-board-api.service` (Symlink nach `~/.config/systemd/user`, `PATH` mit `%h/.local/bin` für `token-usage`) | `CORTEX_BOARD_PORT`, `CORTEX_BOARD_WWW` | `src/api.py:42` |
+| 2 | Fassade | Board-Operation | Backend-Instanz | — | `BOARD_BACKEND` | `src/tickets_source.py:49` |
+| 3 | GitHub-Backend (Default) | Operation | Issue in `NG-Bullseye/cortex` via `gh` | `BOARD_BACKEND=github` | `src/config.py:306` | `src/github_backend.py:88` |
+| 3 | Markdown-Backend (Legacy) | Operation | `.md`-Datei | `BOARD_BACKEND=markdown` | `CORTEX_TICKETS_DIR` | `src/backend.py:63` |
+| 3 | Todoist-Backend | Operation | Todoist-Task | `BOARD_BACKEND=todoist` | — | `src/todoist_backend.py:178` |
 
 **Parallel:**
 
 | Modul | Eingang | Ausgang | Bedingung | Stellschraube | Innenleben |
 |---|---|---|---|---|---|
-| Quota-API (Stand 2026-11-10, pma#333) | `GET /api/quota` | Tokens je Verbraucher (`token-usage report --days 7 --json`, 5 min Prozess-Cache) + RAM/Swap je Registry-Dienst (`systemctl show` je scope; Template-Units `x@.service` über `systemctl list-units 'x@*.service'` auf Instanzen aufgelöst und summiert; `/proc/meminfo`); Titel aus `~/repos/monitor-mcp/registry.yaml`, nicht zugeordnete Sessions mit `title` = Agent-Name aus token-usage (`agent`), sonst cwd | je Request; Fehler 502 `token_usage_failed`/`systemctl_failed` | `MONITOR_REGISTRY` | `quota.py:157`, `api.py:92` |
-| Archivierung erledigter Tickets | Markdown-Board | `archive/` | `maintenance-board-mirror.timer` 05:00 (`--board cortex`, `--board cerebellum --no-push`) | — | `tools/archive_done_tickets.py:327` |
-| Findings→Todoist-Mirror (Board `maintenance`) | `~/repos/maintenance/state/findings.json`, nur `active`, ohne `excluded_categories` (`pm-watchdog` = GitHub-Issue-Kopien, Leo 09.11.) | Todoist `boards/maintenance`, `MNT-<sha1(key)[:8]>`; trashes vor creates | `maintenance-board-mirror.timer` 05:00 (Unit im maintenance-Repo, davor `sync_todoist_closures.py`) | `config.py:295` `excluded_categories` | `backend.py:399`, `tools/sync_md_to_todoist.py:230` |
+| Quota-API (Stand 2026-11-10, pma#333) | `GET /api/quota` | Tokens je Verbraucher (`token-usage report --days 7 --json`, 5 min Prozess-Cache) + RAM/Swap je Registry-Dienst (`systemctl show` je scope; Template-Units `x@.service` über `systemctl list-units 'x@*.service'` auf Instanzen aufgelöst und summiert; `/proc/meminfo`); Titel aus `~/repos/monitor-mcp/registry.yaml`, nicht zugeordnete Sessions mit `title` = Agent-Name aus token-usage (`agent`), sonst cwd | je Request; Fehler 502 `token_usage_failed`/`systemctl_failed` | `MONITOR_REGISTRY` | `src/quota.py:157`, `src/api.py:92` |
+| Archivierung erledigter Tickets | Markdown-Board | `archive/` | `maintenance-board-mirror.timer` 05:00 (`--board cortex`, `--board cerebellum --no-push`) | — | `src/tools/archive_done_tickets.py:327` |
+| Findings→Todoist-Mirror (Board `maintenance`) | `~/repos/maintenance/state/findings.json`, nur `active`, ohne `excluded_categories` (`pm-watchdog` = GitHub-Issue-Kopien, Leo 09.11.) | Todoist `boards/maintenance`, `MNT-<sha1(key)[:8]>`; trashes vor creates | `maintenance-board-mirror.timer` 05:00 (Unit im maintenance-Repo, davor `sync_todoist_closures.py`) | `src/config.py:295` `excluded_categories` | `src/backend.py:399`, `src/tools/sync_md_to_todoist.py:230` |
 
 Verifiziert 2026-10-27: 12/12 Zellen treffen (1 berichtigt). Zeile Findings→Todoist-Mirror nachgezogen 2026-11-09 (Leo 09.11. „ja behebe das alles bitte“). Token-Usage-Sampler (Timer, `token_usage.py`, `/api/token-usage`, Monitoring-Seite) 2026-11-09 entfernt, ersetzt durch Quota-API (pma#333).
 
@@ -82,8 +82,8 @@ Verifiziert 2026-10-27: 12/12 Zellen treffen (1 berichtigt). Zeile Findings→To
 
 > Stand 2026-10-27 · geprüft gegen 34d77c6
 
-- Fassaden-Vertrag: Modul-Globals und Signaturen von `tickets_source.py` sind je Backend identisch (`tickets_source.py:47`) — `server.py`/`api.py` kennen kein Backend.
-- Board-Konfiguration: `BoardConfig` in `config.py`, je Board eine Instanz (`GITHUB_CORTEX_BOARD`).
+- Fassaden-Vertrag: Modul-Globals und Signaturen von `src/tickets_source.py` sind je Backend identisch (`src/tickets_source.py:47`) — `src/server.py`/`api.py` kennen kein Backend.
+- Board-Konfiguration: `BoardConfig` in `src/config.py`, je Board eine Instanz (`GITHUB_CORTEX_BOARD`).
 
 ## Standard: Deep Modules + Flow
 

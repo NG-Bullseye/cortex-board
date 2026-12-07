@@ -23,12 +23,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from config import CORTEX_BOARD  # noqa: E402
 from todoist_backend import TodoistBackend, TodoistError  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src" / "tools"))
 import sync_md_to_todoist as sync_mod  # noqa: E402
 
 LIMIT_BODY = (

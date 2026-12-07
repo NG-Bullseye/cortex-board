@@ -17,7 +17,7 @@ import dataclasses
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from config import CORTEX_BOARD  # noqa: E402
 from todoist_backend import TodoistBackend, TodoistClient, resolve_token, TodoistError  # noqa: E402

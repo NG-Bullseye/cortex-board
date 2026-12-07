@@ -40,7 +40,7 @@ log = logging.getLogger("cortex-board.api")
 
 # The Ionic app now lives in-repo at app/ and builds to app/www — served from
 # here at the same origin. Repo-relative, so it survives a move / disaster recovery.
-WWW = Path(os.environ.get("CORTEX_BOARD_WWW", str(Path(__file__).resolve().parent / "app" / "www")))
+WWW = Path(os.environ.get("CORTEX_BOARD_WWW", str(Path(__file__).resolve().parent.parent / "app" / "www")))
 
 @asynccontextmanager
 async def _lifespan(_app):

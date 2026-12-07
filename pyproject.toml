@@ -15,4 +15,9 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
+package-dir = {"" = "src"}
 py-modules = ["config", "backend", "tickets_source", "server", "api", "quota"]
+
+[tool.pytest.ini_options]
+# no .pytest_cache in the repo root (builder-agent#11)
+addopts = "-p no:cacheprovider"

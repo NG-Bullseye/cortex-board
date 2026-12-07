@@ -42,12 +42,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from config import MANAGER_BOARD, CORTEX_BOARD  # noqa: E402
 from todoist_backend import TodoistBackend  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src" / "tools"))
 from sync_md_to_todoist import build_plan  # noqa: E402
 
 MAINT_SECTION_ID = "6h4fX65xc9JhrCGX"

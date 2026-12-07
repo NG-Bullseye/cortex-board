@@ -28,9 +28,10 @@ from mcp.server.fastmcp import FastMCP
 
 import tickets_source as ts
 
-# ---- Logging (grep-able: `grep add_ticket logs/server.log`) -----------------
-LOG_DIR = Path(__file__).resolve().parent / "logs"
-LOG_DIR.mkdir(exist_ok=True)
+# ---- Logging (grep-able: `grep add_ticket ~/.cache/cortex-board/server.log`) -
+# Runtime log lives outside the repo (builder-agent#11: repo root holds no runtime state).
+LOG_DIR = Path(os.environ.get("CORTEX_BOARD_LOG_DIR", str(Path.home() / ".cache" / "cortex-board")))
+LOG_DIR.mkdir(parents=True, exist_ok=True)
 LOG_FILE = LOG_DIR / "server.log"
 
 # Rotations-Schwelle + Anzahl gehaltener Alt-Files. Defaults konservativ,

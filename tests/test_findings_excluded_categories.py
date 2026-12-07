@@ -26,8 +26,8 @@ import tempfile
 from pathlib import Path
 
 _TESTS = Path(__file__).resolve().parent
-sys.path.insert(0, str(_TESTS.parent))
-sys.path.insert(0, str(_TESTS.parent / "tools"))
+sys.path.insert(0, str(_TESTS.parent / "src"))
+sys.path.insert(0, str(_TESTS.parent / "src" / "tools"))
 sys.path.insert(0, str(_TESTS))
 
 from backend import FindingsBackend  # noqa: E402

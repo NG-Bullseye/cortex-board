@@ -183,8 +183,8 @@ def _run(mod_name: str) -> dict:
         # Driver echte Issues in NG-Bullseye/cortex an (#1216/#1217, 29.09.).
         env["BOARD_BACKEND"] = "markdown"
         # _orig module imports as tests._orig_tickets_source path-wise; we point
-        # sys.path at both repo root (for new ts / config / backend) and tests/.
-        env["PYTHONPATH"] = f"{REPO}:{REPO / 'tests'}:" + env.get("PYTHONPATH", "")
+        # sys.path at src/ (for new ts / config / backend) and tests/.
+        env["PYTHONPATH"] = f"{REPO / 'src'}:{REPO / 'tests'}:" + env.get("PYTHONPATH", "")
         proc = subprocess.run(
             [sys.executable, str(driver), mod_name],
             cwd=str(REPO), env=env, capture_output=True, text=True,
