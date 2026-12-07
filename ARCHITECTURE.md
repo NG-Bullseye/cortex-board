@@ -97,11 +97,11 @@ Weiteres: Betrieb und Board-Agent in `README.md`.
 <!-- services:begin -->
 ## Aktive Services
 
-> Stand 2026-12-01 00:27 · generiert von `~/repos/maintenance/repo_inventory.py` (Skill `repo-inventar`), nicht von Hand editieren
+> Stand 2026-12-07 18:35 · generiert von `~/repos/maintenance/repo_inventory.py` (Skill `repo-inventar`), nicht von Hand editieren
 
 | Art | Name | Wofür | Zustand | Zuletzt benutzt |
 |---|---|---|---|---|
-| timer | `maintenance-board-mirror.timer` | Board-Mirror — spiegelt das md-Board (autoritativ) einweg nach Leos Todoist-Sicht (T-2 Phase 3) | Timer | 2026-11-30 05:00 |
-| unit | `cortex-board-api.service` | Cortex Board REST API (Kanban board for the Ionic/Capacitor app) | läuft | 2026-11-30 22:56 |
+| timer | `maintenance-board-mirror.timer` | Board-Mirror — spiegelt das md-Board (autoritativ) einweg nach Leos Todoist-Sicht (T-2 Phase 3) | Timer | 2026-12-07 05:00 |
+| unit | `cortex-board-api.service` | Cortex Board REST API (Kanban board for the Ionic/Capacitor app) | läuft | 2026-12-07 12:37 |
 
 <!-- services:end -->
