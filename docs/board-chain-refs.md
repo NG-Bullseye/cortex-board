@@ -38,6 +38,8 @@ Reine Konvention für menschliche/LLM-Lesbarkeit (Nachvollziehbarkeit der
 Kette beim Lesen einer Ticket-md) — kein Tool in diesem Repo parst, validiert
 oder erzwingt das Feld. Ein fehlender/falscher Back-Ref bricht nichts.
 
+> Skript `tools/backfill_manager_board.py` gelöscht 2026-12-07 (NG-Bullseye/maintenance#10): einmaliger Backfill (06.07.), Manager-Board seit 29.09. Archiv, 0 Aufrufer. Rückweg: `git -C ~/repos/cortex-board revert <Commit "maintenance#10 Löschung: backfill_manager_board">`.
+
 ## Sonderfall: `Cortex-Ref` (T-263, einmaliger Rückwärts-Backfill)
 
 Die MB-/CA-Stufen (T-260) wurden gebaut, nachdem bereits 35 T-Tickets auf dem
