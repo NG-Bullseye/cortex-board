@@ -220,7 +220,7 @@ CORTEX_SCAN_BOARD = BoardConfig(
 )
 
 
-# ---- Cerebellum board (cerebellum/board/tickets, CB-NN ids) -----------------
+# ---- Cerebellum board (cerebellum/state/board/tickets, CB-NN ids) -----------------
 # The cerebellum prediction operator writes defect tickets (CB-NN) into its own
 # dedicated board dir (see cerebellum/integrations/board.py, which mirrors the
 # cortex ticket markdown format verbatim: `# CB-NN — title` + `**Status:** …`).
@@ -229,7 +229,7 @@ CORTEX_SCAN_BOARD = BoardConfig(
 # parser. Projected into Todoist as a sibling sub-project `cerebellum` under the
 # same `boards` parent.
 _CEREBELLUM_TICKETS_DIR = Path(os.environ.get(
-    "CEREBELLUM_TICKETS_DIR", Path.home() / "repos" / "cerebellum" / "board" / "tickets"
+    "CEREBELLUM_TICKETS_DIR", Path.home() / "repos" / "cerebellum" / "state" / "board" / "tickets"
 ))
 
 CEREBELLUM_BOARD = BoardConfig(
