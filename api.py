@@ -26,6 +26,7 @@ import logging
 import os
 import time
 import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -41,7 +42,13 @@ log = logging.getLogger("cortex-board.api")
 # here at the same origin. Repo-relative, so it survives a move / disaster recovery.
 WWW = Path(os.environ.get("CORTEX_BOARD_WWW", str(Path(__file__).resolve().parent / "app" / "www")))
 
-app = FastAPI(title="Cortex Board API", version="2.0")
+@asynccontextmanager
+async def _lifespan(_app):
+    quota.warm()  # cortex-website#41: first /api/quota must not pay the token-usage run
+    yield
+
+
+app = FastAPI(title="Cortex Board API", version="2.0", lifespan=_lifespan)
 
 # Dev convenience: `ionic serve` (:8100) -> API (:8930) is cross-origin.
 app.add_middleware(

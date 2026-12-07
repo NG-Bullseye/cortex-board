@@ -4,7 +4,8 @@ One facade: `report() -> dict` (contract of GET /api/quota). Errors raise
 `QuotaError(code, message)` with a stable code; the REST face maps it to 502.
 
 - Tokens: the one measurement `token-usage report --days 7 --json` (monitor-mcp
-  CLI facade), cached in-process for TOKEN_TTL_S because a run takes seconds.
+  CLI facade), cached in-process for TOKEN_TTL_S because a run takes ~20 s;
+  warmed at API startup, a stale cache is served and refreshed in the background.
 - Memory: cgroup `MemoryCurrent`/`MemorySwapCurrent` of every service in
   ~/repos/monitor-mcp/registry.yaml with a `unit:`, one `systemctl show` per
   scope (user/system); templates (`x@.service`) summed over their instances;
@@ -14,8 +15,10 @@ One facade: `report() -> dict` (contract of GET /api/quota). Errors raise
 from __future__ import annotations
 
 import json
+import logging
 import os
 import subprocess
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,6 +32,8 @@ MEMINFO = Path("/proc/meminfo")
 UNIT_NOTE = "neu = input+output+cache_write (ohne cache_read) · gesamt = neu + cache_read"
 
 _token_cache: tuple[float, dict] | None = None
+_refresh_lock = threading.Lock()
+log = logging.getLogger("cortex-board.quota")
 
 
 class QuotaError(RuntimeError):
@@ -54,18 +59,43 @@ def _services() -> dict:
         raise QuotaError("registry_unreadable", f"{REGISTRY}: {exc}") from exc
 
 
-def _token_report() -> dict:
+def _fetch_tokens() -> dict:
     global _token_cache
-    now = time.monotonic()
-    if _token_cache and now - _token_cache[0] < TOKEN_TTL_S:
-        return _token_cache[1]
     out = _run(["token-usage", "report", "--days", str(DAYS), "--json"], "token_usage_failed")
     try:
         data = json.loads(out)
     except json.JSONDecodeError as exc:
         raise QuotaError("token_usage_failed", f"token-usage output is not JSON: {exc}") from exc
-    _token_cache = (now, data)
+    _token_cache = (time.monotonic(), data)
     return data
+
+
+def _refresh_in_background() -> None:
+    """Runs with _refresh_lock held by the starter; releases it when done."""
+    try:
+        _fetch_tokens()
+    except QuotaError as exc:
+        log.warning(json.dumps({"error": "token_usage_refresh_failed", "code": exc.code, "detail": str(exc)}))
+    finally:
+        _refresh_lock.release()
+
+
+def warm() -> None:
+    """Start one background token-usage run (API startup), so no request pays its ~20 s."""
+    if _refresh_lock.acquire(blocking=False):
+        threading.Thread(target=_refresh_in_background, daemon=True).start()
+
+
+def _token_report() -> dict:
+    """Stale-while-revalidate (cortex-website#41): a stale cache is served at once
+    and refreshed in the background; only a cold cache blocks (one run at a time)."""
+    cache = _token_cache
+    if cache is None:
+        with _refresh_lock:
+            return _token_cache[1] if _token_cache else _fetch_tokens()
+    if time.monotonic() - cache[0] >= TOKEN_TTL_S:
+        warm()
+    return cache[1]
 
 
 def _tokens(services: dict) -> dict:

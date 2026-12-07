@@ -21,6 +21,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -143,6 +144,44 @@ def test_template_unit_resolved_to_instances():
         rows = quota._memory(quota._services())["rows"]
     assert [(r["unit"], r["memory"], r["swap"]) for r in rows] == [
         ("perception-judge.service", 1000, 10), ("agent-revive@.service", 300, 5)]
+
+
+class SlowFakeRun(FakeRun):
+    """token-usage takes SLOW_S like the live ~20 s run (cortex-website#41)."""
+    SLOW_S = 1.5
+
+    def __call__(self, cmd, **kw):
+        if cmd[0] == "token-usage":
+            time.sleep(self.SLOW_S)
+        return super().__call__(cmd, **kw)
+
+
+def test_stale_cache_served_without_waiting():
+    """cortex-website#41: after TTL the request must not block on token-usage
+    (deck client times out after 5 s, live run ~20 s)."""
+    fake = SlowFakeRun()
+    with tempfile.TemporaryDirectory() as d:
+        client = _client(fake, Path(d))
+        quota._token_cache = (time.monotonic() - quota.TOKEN_TTL_S - 1, TOKEN_REPORT)
+        t0 = time.monotonic()
+        resp = client.get("/api/quota")
+        elapsed = time.monotonic() - t0
+        with quota._refresh_lock:  # background refresh finished
+            pass
+    assert resp.status_code == 200 and resp.json()["tokens"]["rows"]
+    assert elapsed < SlowFakeRun.SLOW_S / 2, f"stale request blocked {elapsed:.2f}s"
+    assert [c[0] for c in fake.calls].count("token-usage") == 1, "stale cache must trigger one refresh"
+    assert time.monotonic() - quota._token_cache[0] < quota.TOKEN_TTL_S
+
+
+def test_startup_warms_token_cache():
+    fake = FakeRun()
+    with tempfile.TemporaryDirectory() as d:
+        with _client(fake, Path(d)):  # lifespan startup
+            with quota._refresh_lock:
+                pass
+    assert quota._token_cache is not None, "startup must warm the token cache"
+    assert [c[0] for c in fake.calls].count("token-usage") == 1
 
 
 def test_old_route_gone():
