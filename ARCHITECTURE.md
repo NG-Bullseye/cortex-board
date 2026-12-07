@@ -97,7 +97,7 @@ Weiteres: Betrieb und Board-Agent in `README.md`.
 <!-- services:begin -->
 ## Aktive Services
 
-> Stand 2026-12-07 18:38 · generiert von `~/repos/maintenance/repo_inventory.py` (Skill `repo-inventar`), nicht von Hand editieren
+> Stand 2026-12-07 19:27 · generiert von `~/repos/maintenance/repo_inventory.py` (Skill `repo-inventar`), nicht von Hand editieren
 
 | Art | Name | Wofür | Zustand | Zuletzt benutzt |
 |---|---|---|---|---|
