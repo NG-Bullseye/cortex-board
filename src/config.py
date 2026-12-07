@@ -53,7 +53,7 @@ class BoardConfig:
 
     # ---- source backend (T-135) --------------------------------------------
     # Which BoardBackend projects this board. Default "markdown" keeps every
-    # existing board (cortex/cerebellum) byte-identical — they are file-backed
+    # existing board (cortex) byte-identical — they are file-backed
     # `<ID>_slug.md` boards. "findings" reads a maintenance-style findings.json
     # (a dict keyed by a stable `key`, values carry severity/title/detail/…) and
     # is strictly READ-ONLY (the maintenance scanner owns that file). "github"
@@ -220,57 +220,13 @@ CORTEX_SCAN_BOARD = BoardConfig(
 )
 
 
-# ---- Cerebellum board (cerebellum/state/board/tickets, CB-NN ids) -----------------
-# The cerebellum prediction operator writes defect tickets (CB-NN) into its own
-# dedicated board dir (see cerebellum/integrations/board.py, which mirrors the
-# cortex ticket markdown format verbatim: `# CB-NN — title` + `**Status:** …`).
-# It defines NO own column/status vocabulary, so this reuses the cortex standard
-# (backlog/new/inprogress/testing/done) one-to-one — same status words, same
-# parser. Projected into Todoist as a sibling sub-project `cerebellum` under the
-# same `boards` parent.
-_CEREBELLUM_TICKETS_DIR = Path(os.environ.get(
-    "CEREBELLUM_TICKETS_DIR", Path.home() / "repos" / "cerebellum" / "state" / "board" / "tickets"
-))
-
-CEREBELLUM_BOARD = BoardConfig(
-    tickets_dir=_CEREBELLUM_TICKETS_DIR,
-    columns=("backlog", "new", "inprogress", "testing", "done"),
-    status_to_column={
-        "new": "new", "open": "new", "🆕": "new",
-        "in_progress": "inprogress", "in-progress": "inprogress", "inprogress": "inprogress",
-        "🔄": "inprogress",
-        "testing": "testing", "🧪": "testing",
-        "done": "done", "closed": "done", "✅": "done", "🟢": "done",
-        "wont-do": "backlog", "wontdo": "backlog",
-        "hw-block": "backlog", "hwblock": "backlog", "blocked": "backlog",
-        "deferred": "backlog", "parked": "backlog",
-    },
-    column_to_status={
-        "new": "new",
-        "inprogress": "in_progress",
-        "testing": "testing",
-        "done": "done",
-        "backlog": "parked",
-    },
-    file_re=re.compile(r"^(?P<id>CB-\d+[A-Za-z]?)_(?P<slug>.+)\.md$"),
-    default_column="backlog",
-    id_prefix="CB",
-    extra_id_globs=("archive/**/CB-*.md",),
-    archive_find_globs=("archive/**/{id}_*.md",),
-    iter_glob="CB-*.md",
-    excluded_names=frozenset({"INDEX.md", "README.md"}),
-    todoist_parent="boards",
-    todoist_project="cerebellum",
-)
-
-
 # ---- Maintenance board (findings.json source, MNT-<hash> ids) ---------------
 # The maintenance scanner (~/repos/maintenance/bin/scan.py) writes a single
 # state/findings.json (dict keyed by a stable `key`; each value carries
 # severity ∈ {critical,warn,info}, title, detail, suggestion, active(bool), …).
 # This board projects the *active* findings into Leo's Todoist as a sibling
 # sub-project `maintenance` under the same `boards` parent — same Todoist sink
-# as the cortex/cerebellum md boards, but fed by `FindingsBackend` instead of
+# as the cortex md board, but fed by `FindingsBackend` instead of
 # `MarkdownBackend` (source="findings"). READ-ONLY: nothing here ever writes
 # findings.json or MAINTENANCE_LOG.md — the scanner stays the single source.
 #
@@ -572,7 +528,6 @@ BOARDS: dict[str, BoardConfig] = {
     "cortex-github": GITHUB_CORTEX_BOARD,
     "cortex-b": CORTEX_B_BOARD,
     "cortex-b-github": GITHUB_CORTEX_B_BOARD,
-    "cerebellum": CEREBELLUM_BOARD,
     "maintenance": MAINTENANCE_BOARD,
     "manager": MANAGER_BOARD,
     "coding-agent": CODING_AGENT_BOARD,

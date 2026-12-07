@@ -91,7 +91,7 @@ def _source_backend(cfg: BoardConfig) -> BoardBackend:
 
 def _active_columns(cfg: BoardConfig) -> tuple[str, ...]:
     """Columns mirrored into Todoist: every column except the `done` graveyard.
-    For cortex/cerebellum this yields ("backlog","new","inprogress","testing")
+    For cortex this yields ("backlog","new","inprogress","testing")
     byte-identical to the old hardcoded constant; for the maintenance findings
     board (critical/warn/info, no done column) it yields all three."""
     return tuple(c for c in cfg.columns if c != "done")
