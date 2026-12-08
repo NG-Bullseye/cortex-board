@@ -213,6 +213,11 @@ def build_plan(board_cfg, backend: TodoistBackend, only: str | None):
         # duplicates)
         cur_col = sec_to_col.get(task.get("section_id"))
         col_change = target_col if cur_col != target_col else None
+        if board_cfg.source == "findings" and task.get("parent_id"):
+            # maintenance#todoist_group.py nests finding to-dos under a per-repo parent
+            # (todo#30 S8a); a subtask has no section of its own and a section move would
+            # tear it out of its parent again on every run.
+            col_change = None
         if content_change is None and desc_change is None and col_change is None:
             continue
         updates.append((task, col_change, content_change, desc_change, want_desc))
