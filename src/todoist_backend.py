@@ -146,9 +146,6 @@ class TodoistClient:
     def list_tasks(self, project_id: str) -> list[dict]:
         return self._paged("tasks", params={"project_id": project_id})
 
-    def get_task(self, task_id: str) -> dict:
-        return self._request("GET", f"tasks/{task_id}")  # type: ignore[return-value]
-
     def add_task(self, content: str, project_id: str, section_id: str,
                  description: str = "") -> dict:
         body = {"content": content, "project_id": project_id, "section_id": section_id}
