@@ -313,66 +313,6 @@ GITHUB_CORTEX_BOARD = BoardConfig(
 )
 
 
-# ---- GitHub-backed Cortex-B board (Lane B — same GitHub Issues source as
-#      GITHUB_CORTEX_BOARD, filtered to tickets tagged `[cortex-b]`) --------
-# NOT YET WIRED TO PRODUCTION (T-251 review-fix): the live
-# sync-github-todoist.timer (every 5min, removed 2026-11-17; script removed 2026-11-30) invoked sync_github_todoist.py with
-# no --board arg, i.e. only the default "cortex-github" (Lane A). Nothing
-# in production runs `--board cortex-b` against this github-sourced config
-# today — it's a ready-but-dormant board for whenever the GitHub-Issues-SSOT
-# migration goes live for Lane B too. Keep the name distinct from the
-# markdown-sourced `CORTEX_B_BOARD` below (the one production's
-# sync_md_to_todoist.py / maintenance-board-mirror.timer actually uses) so
-# "CORTEX_B_BOARD" unambiguously means "what production runs".
-GITHUB_CORTEX_B_BOARD = BoardConfig(
-    tickets_dir=_TICKETS_DIR,  # kept for archive lookups during migration
-    # T-313: same two review-gate columns as GITHUB_CORTEX_BOARD (see the
-    # comment there for the before-inprogress / after-testing reasoning) —
-    # Lane B shares the same GitHub Issues + status:* label vocabulary, so
-    # the column set must stay identical or an issue moved between lanes'
-    # views would silently fall back to default_column.
-    columns=(
-        "backlog", "new", "ready-for-plan-review", "inprogress",
-        "testing", "ready-for-review", "done",
-    ),
-    status_to_column={
-        "new": "new", "open": "new", "🆕": "new",
-        "ready-for-plan-review": "ready-for-plan-review",
-        "in_progress": "inprogress", "in-progress": "inprogress", "inprogress": "inprogress",
-        "🔄": "inprogress",
-        "testing": "testing", "🧪": "testing",
-        "ready-for-review": "ready-for-review",
-        "done": "done", "closed": "done", "✅": "done", "🟢": "done",
-        "wont-do": "backlog", "wontdo": "backlog",
-        "hw-block": "backlog", "hwblock": "backlog", "blocked": "backlog",
-        "deferred": "backlog", "parked": "backlog",
-    },
-    column_to_status={
-        "new": "new",
-        "ready-for-plan-review": "ready-for-plan-review",
-        "inprogress": "in_progress",
-        "testing": "testing",
-        "ready-for-review": "ready-for-review",
-        "done": "done",
-        "backlog": "parked",
-    },
-    file_re=re.compile(r"^(?P<id>(?:T|WD)-\d+[A-Za-z]?)_(?P<slug>.+)\.md$"),
-    default_column="backlog",
-    id_prefix="T",
-    extra_id_globs=("archive/**/T-*.md", "archive/**/WD-*.md"),
-    archive_find_globs=("archive/**/{id}_*.md",),
-    iter_glob="*.md",
-    excluded_names=frozenset({"INDEX.md", "README.md"}),
-    excluded_prefixes=("EXECUTION_PLAN_", "RUNBOOK_"),
-    source="github",
-    github_repo="NG-Bullseye/cortex",
-    todoist_parent="boards",
-    todoist_project="coding-agent-b",
-    # Lane B: only sync issues tagged [cortex-b] in the title.
-    title_tag="[cortex-b]",
-)
-
-
 # ---- Cortex-B board (Lane B — markdown source, PRODUCTION) -----------------
 # What production's sync_md_to_todoist.py / maintenance-board-mirror.timer
 # actually run for Lane B (T-251 review-fix). Lane B tickets are NOT a
@@ -527,7 +467,6 @@ BOARDS: dict[str, BoardConfig] = {
     "cortex": CORTEX_BOARD,
     "cortex-github": GITHUB_CORTEX_BOARD,
     "cortex-b": CORTEX_B_BOARD,
-    "cortex-b-github": GITHUB_CORTEX_B_BOARD,
     "maintenance": MAINTENANCE_BOARD,
     "manager": MANAGER_BOARD,
     "coding-agent": CODING_AGENT_BOARD,
