@@ -9,7 +9,7 @@ Environment=CORTEX_BOARD_PORT=8930
 Environment=BOARD_BACKEND=github
 # quota.py:62 calls `token-usage` by bare name; it lives in ~/.local/bin (cortex-website#41)
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
-Restart=on-failure
+Restart=always
 RestartSec=3
 
 [Install]
