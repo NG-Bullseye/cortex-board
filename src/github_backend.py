@@ -450,9 +450,3 @@ class GitHubBackend:
                     _gh("label", "create", label_name, repo=self._repo)
                 except RuntimeError:
                     pass  # already exists or no permission — best-effort
-
-
-# ---- Backward compatibility alias for tickets_source.py --------------------
-# The BoardConfig.source field controls which backend is instantiated.
-# When source == "github", tickets_source._make_board() returns a GitHubBackend.
-GitHubBackendRef = GitHubBackend
