@@ -3,8 +3,8 @@
 Cortex' Kanban board — backend **and** the Ionic app in one repo, served at one origin.
 
 The board is projected **live** from GitHub Issues `NG-Bullseye/cortex` (SSOT since
-2026-07-02, `src/tickets_source.py`, `src/config.py`). `BOARD_BACKEND=markdown|todoist`
-switches to the legacy `.md` or the Todoist backend; there is no separate JSON store.
+2026-07-02, `src/tickets_source.py`, `src/config.py`). `BOARD_BACKEND=markdown`
+switches to the legacy `.md` backend; there is no separate JSON store.
 
 ```
         GitHub Issues NG-Bullseye/cortex      ← truth (BOARD_BACKEND, default github)
@@ -19,8 +19,8 @@ switches to the legacy `.md` or the Todoist backend; there is no separate JSON s
 
 ## Layout
 
-- `src/` — the Python modules (flat imports, `package-dir` in `pyproject.toml`); `src/tools/` = board mirror/archive scripts
-- `src/tickets_source.py` — facade; picks the backend (`github_backend.py` · `backend.py` · `todoist_backend.py`)
+- `src/` — the Python modules (flat imports, `package-dir` in `pyproject.toml`); `src/tools/` = archive script
+- `src/tickets_source.py` — facade; picks the backend (`github_backend.py` · `backend.py`)
 - `src/server.py` — MCP face (log: `~/.cache/cortex-board/server.log`) for Claude (stdio; not registered in `~/.claude.json` as of 2026-09-15)
 - `src/api.py` — REST face + serves the built app at the same origin (systemd `--user` unit `cortex-board-api`, port 8930)
 - `app/` — the Ionic/Angular/Capacitor app; `cd app && npm install && npm run build` → `app/www`
