@@ -80,13 +80,6 @@ export class DocsPage {
       tools: ['speech__listen', 'speech__transcribe', 'speech__tts', 'speech__record_start', 'speech__record_stop'],
     },
     {
-      name: 'worker-mcp',
-      type: 'mcp',
-      port: 8903,
-      description: 'Self-healing agent: bug analysis (Haiku) + fix execution',
-      tools: ['worker__analyze', 'worker__approve', 'worker__reject', 'worker__quick_fix', 'worker__jobs'],
-    },
-    {
       name: 'nmap-mcp',
       type: 'mcp',
       description: 'Network scanning',
@@ -173,16 +166,13 @@ export class DocsPage {
     { name: 'cortex-mcp (nabu-mcp)', purpose: 'Engine configs + CYD slots + feed + REST API', port: 8900, type: 'MCP (HTTP)' },
     { name: 'ha-functions-mcp', purpose: 'HA tool bridge + function executor + syslog', port: 8901, type: 'MCP (stdio)' },
     { name: 'speech-mcp', purpose: 'Unified STT/TTS interface', port: 8902, type: 'MCP (HTTP)' },
-    { name: 'worker-mcp', purpose: 'Self-healing bug analysis + fix', port: 8903, type: 'MCP (HTTP)' },
     { name: 'claude-chat-service', purpose: 'HA conversation bridge', port: 8765, type: 'HTTP Service' },
-    { name: 'cortex-dashboard', purpose: 'Angular web UI (Schedule/Entities/Docs)', port: 4200, type: 'SPA' },
     { name: 'nabu-website', purpose: 'Product landing page', port: null, type: 'Static HTML' },
     { name: 'nabu-cli', purpose: 'CLI wrapper', port: null, type: 'CLI' },
   ];
 
   infrastructure = [
     { name: 'homeassistant', port: 8123, type: 'Docker' },
-    { name: 'appdaemon', port: 5050, type: 'Docker' },
     { name: 'mosquitto3', port: 1883, type: 'Docker' },
     { name: 'portainer', port: 9000, type: 'Docker' },
     { name: 'zigbee2mqtt', port: null, type: 'Docker' },
@@ -237,19 +227,6 @@ export class DocsPage {
         { method: 'POST', path: '/transcribe', description: 'Upload audio for STT (multipart)' },
         { method: 'POST', path: '/transcribe/telegram', description: 'Transcribe Telegram voice {file_id}' },
         { method: 'POST', path: '/tts', description: 'Text-to-speech {text, voice} -> WAV' },
-      ],
-    },
-    {
-      name: 'worker-mcp',
-      port: 8903,
-      baseUrl: 'http://localhost:8903',
-      endpoints: [
-        { method: 'GET', path: '/health', description: 'Status + job count' },
-        { method: 'GET', path: '/jobs', description: 'Recent jobs (?limit=N)' },
-        { method: 'POST', path: '/analyze', description: 'Analyze bug via Haiku {bug, context}' },
-        { method: 'POST', path: '/approve', description: 'Execute proposed fix {job_id}' },
-        { method: 'POST', path: '/reject', description: 'Reject fix {job_id, reason}' },
-        { method: 'POST', path: '/quick-fix', description: 'Auto-analyze + fix if safe {bug}' },
       ],
     },
     {
