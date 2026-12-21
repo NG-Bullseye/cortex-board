@@ -68,10 +68,6 @@ export class BoardPage implements OnInit, OnDestroy {
 
   refresh() {
     this.loading = true;
-    const refreshFn = this.activeBoard === 'systemscann'
-      ? this.boardSvc.getScanBoard()
-      : this.boardSvc.getBoard();
-
     if (this.activeBoard === 'systemscann') {
       this.boardSvc.getScanBoard().subscribe({
         next: (b) => {
