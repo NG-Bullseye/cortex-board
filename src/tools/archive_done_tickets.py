@@ -259,7 +259,7 @@ def _selftest() -> int:
         cfg = replace(cfgmod.CORTEX_BOARD, tickets_dir=tickets)
         BOARDS["selftest"] = cfg
 
-        rc = run("selftest", month="2026-06", dry_run=False, no_push=True)
+        run("selftest", month="2026-06", dry_run=False, no_push=True)
 
         archive_dir = tickets / "archive" / "2026-06"
         moved = sorted(p.name for p in archive_dir.glob("*.md")) if archive_dir.is_dir() else []
