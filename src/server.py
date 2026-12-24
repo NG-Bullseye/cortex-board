@@ -21,6 +21,7 @@ SYSTEMSCANN board (docs/scan-tickets/SC-NN_*.md):
 from __future__ import annotations
 
 import os
+import re
 import time
 from pathlib import Path
 
@@ -34,46 +35,71 @@ LOG_DIR = Path(os.environ.get("CORTEX_BOARD_LOG_DIR", str(Path.home() / ".cache"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 LOG_FILE = LOG_DIR / "server.log"
 
-# Rotations-Schwelle + Anzahl gehaltener Alt-Files. Defaults konservativ,
+# Rotations-Schwelle + Aufbewahrung in Tagen (nie unter 90). Defaults konservativ,
 # per env override-fähig (systemweite Angleichung ohne Code-Change).
 # Semantik bewusst 1:1 gespiegelt zu watchdog/tools/slog.py (T-164 PR-1) — cortex-board
 # ist ein separates Repo mit eigenem venv, kann also nicht importieren; eine
 # akzeptierte Cross-Repo-Kopie statt eines pip-Pakets (YAGNI-deferred).
 SLOG_MAX_BYTES = int(os.environ.get("SLOG_MAX_BYTES", 1_048_576))  # 1 MiB
-SLOG_RETAIN = int(os.environ.get("SLOG_RETAIN", 3))  # .1 .. .RETAIN
+SLOG_RETAIN_DAYS = max(90, int(os.environ.get("SLOG_RETAIN_DAYS", 91)))
 
 
 def _rotate(log_file: Path) -> None:
-    """Size-Rotation: log > SLOG_MAX_BYTES → log→.1, .1→.2 … älteste (.RETAIN) fällt weg.
+    """Size-Rotation: log > SLOG_MAX_BYTES → log→<name>.<YYYYmmdd-HHMMSS>[.n].
 
-    WARUM: Append-only-Logs wachsen sonst unbounded. Best-effort + race-tolerant
-    (mehrere server.py-Prozesse schreiben denselben Pfad) — jeder rename ist einzeln
-    try/except-gekapselt, ein fehlendes Zwischen-File oder verlorenes Rename darf den
-    Log-/MCP-Pfad nie brechen. missing-tolerant.
+    Rotierte Generationen werden nie nach Anzahl oder Größe gelöscht, nur wenn
+    ihre mtime (letzte Zeile) älter als SLOG_RETAIN_DAYS Tage ist (maintenance#16).
+    Best-effort + race-tolerant (mehrere Prozesse schreiben denselben Pfad): der
+    Zielname wird exklusiv reserviert, weil rename ein vorhandenes File still
+    überschreibt; ein verlorenes Rename darf den Log-/MCP-Pfad nie brechen.
     """
     try:
         if not log_file.exists() or log_file.stat().st_size <= SLOG_MAX_BYTES:
             return
     except OSError:
         return
-    # Älteste zuerst wegräumen, dann von hinten nach vorne durchschieben.
-    for i in range(SLOG_RETAIN, 0, -1):
-        src = log_file if i == 1 else log_file.with_suffix(log_file.suffix + f".{i - 1}")
-        dst = log_file.with_suffix(log_file.suffix + f".{i}")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    target, n = log_file.with_name(f"{log_file.name}.{stamp}"), 0
+    try:
+        while True:
+            try:
+                target.touch(exist_ok=False)
+                break
+            except FileExistsError:
+                n += 1
+                target = log_file.with_name(f"{log_file.name}.{stamp}.{n}")
         try:
-            if i == SLOG_RETAIN and dst.exists():
-                dst.unlink()  # älteste über RETAIN hinaus fällt weg
-            if src.exists():
-                src.rename(dst)
+            log_file.replace(target)
         except OSError:
-            pass  # best-effort — verlorenes Rename bricht nichts
+            target.unlink()  # nur der eigene leere Platzhalter
+    except OSError:
+        pass
+    _prune_rotated(log_file)
+
+
+def _prune_rotated(log_file: Path) -> None:
+    """Löscht rotierte Geschwister (auch alte .1-.3) älter als SLOG_RETAIN_DAYS Tage."""
+    rotated = re.compile(re.escape(log_file.name) + r"\.(\d{8}-\d{6}(\.\d+)?|\d+)(\.gz)?")
+    cutoff = time.time() - SLOG_RETAIN_DAYS * 86400
+    try:
+        siblings = list(log_file.parent.iterdir())
+    except OSError:
+        return
+    for p in siblings:
+        if not rotated.fullmatch(p.name):
+            continue
+        try:
+            if p.stat().st_mtime < cutoff:
+                p.unlink()
+        except OSError:
+            pass
 
 
 def slog(tag: str, **kv) -> None:
     ts_ = time.strftime("%Y-%m-%d %H:%M:%S")
     parts = " ".join(f"{k}={v}" for k, v in kv.items())
     try:
-        _rotate(LOG_FILE)  # vor jedem Append size-rotieren (bounded)
+        _rotate(LOG_FILE)  # vor jedem Append size-rotieren
         with LOG_FILE.open("a") as f:
             f.write(f"{ts_} {tag} {parts}\n")
     except Exception:
