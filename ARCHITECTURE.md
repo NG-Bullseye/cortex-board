@@ -2,13 +2,13 @@
 
 ## Graph
 
-> Stand 2026-12-07 21:40 · geprüft gegen 76432e2 (+ src/-Umzug builder-agent#11) · NG-Bullseye/project-manager-agent#327
+> Stand 2026-12-25 · geprüft gegen 9c71c7f + cortex-website#82 B1 · NG-Bullseye/project-manager-agent#327
 
 ### Knoten
 | id | Art | Stelle | was er tut |
 |---|---|---|---|
 | mcp | Schritt | `~/repos/cortex-board/src/server.py::FastMCP("board")` | MCP-Face für Claude über stdio, Tools wie `get_board` |
-| api | Schritt | `~/repos/cortex-board/src/api.py::FastAPI(title="Cortex` | REST-Face auf `:8930`, hostet die App aus `app/www` |
+| api | Schritt | `~/repos/cortex-board/src/api.py::FastAPI(title="Cortex` | REST-Face auf `:8930`, nur `/api/*` |
 | facade | Schritt | `~/repos/cortex-board/src/tickets_source.py::read_board` | Fassade: gleiche Signaturen für jedes Backend |
 | make | Entscheidung | `~/repos/cortex-board/src/tickets_source.py::_make_board` | wählt genau ein Backend nach `BOARD_BACKEND`, Default `github` |
 | config | Schritt | `~/repos/cortex-board/src/config.py::GITHUB_CORTEX_BOARD` | `BoardConfig` je Board: Repo, Spalten, Ausschlüsse |
@@ -31,11 +31,11 @@
 
 ## Lesefassung
 
-> Stand 2026-12-07 21:40 · geprüft gegen 76432e2 (+ src/-Umzug builder-agent#11)
+> Stand 2026-12-25 · geprüft gegen 9c71c7f + cortex-website#82 B1
 
-**Thema und Überblick.** cortex-board ist das Ticket-Board des Hauses: Claude und die App lesen und schreiben Tickets, das Board projiziert sie aus genau einem Backend. Zwei Faces rufen eine Fassade, die Fassade wählt ein Backend; daneben laufen Quota-Ansicht und ein Timer-Pflegelauf. Drei Schichten: Faces, Fassade, Backends.
+**Thema und Überblick.** cortex-board ist das Ticket-Board des Hauses: Claude liest und schreibt Tickets, das Board projiziert sie aus genau einem Backend. Zwei Faces rufen eine Fassade, die Fassade wählt ein Backend; daneben laufen Quota-Ansicht und ein Timer-Pflegelauf. Drei Schichten: Faces, Fassade, Backends.
 
-**Schicht 1, Faces.** `src/server.py` ist das MCP-Face (FastMCP `board`, stdio) für Claude-Sessions. `src/api.py` ist das REST-Face auf `:8930` (Unit `cortex-board-api.service`) und hostet die Ionic-App aus `app/www`. Keines der Faces kennt ein Backend. Log-Rotation von `server.log` (2026-12-24, maintenance#16): über 1 MiB nach `server.log.<YYYYmmdd-HHMMSS>[.n]`, gelöscht nur nach Alter (`SLOG_RETAIN_DAYS`, Default 91, nie unter 90).
+**Schicht 1, Faces.** `src/server.py` ist das MCP-Face (FastMCP `board`, stdio) für Claude-Sessions. `src/api.py` ist das REST-Face auf `:8930` (Unit `cortex-board-api.service`), liefert nur `/api/*` und keine Seite (cortex-website#82); `/api/board*` und `/api/scan-board*` sind ohne Aufrufer und als `DEAD-SUSPECT` markiert. Keines der Faces kennt ein Backend. Log-Rotation von `server.log` (2026-12-24, maintenance#16): über 1 MiB nach `server.log.<YYYYmmdd-HHMMSS>[.n]`, gelöscht nur nach Alter (`SLOG_RETAIN_DAYS`, Default 91, nie unter 90).
 
 **Schicht 2, Fassade.** `src/tickets_source.py` hält Modul-Globals und Signaturen, die für jedes Backend gleich sind. `_make_board` baut beim ersten Zugriff das Backend nach `BOARD_BACKEND` (Default `github`) mit der `BoardConfig` aus `src/config.py`.
 
@@ -49,14 +49,14 @@
 
 ## Flow
 
-> Stand 2026-10-27 · geprüft gegen 34d77c6
+> Stand 2026-12-25 · geprüft gegen 9c71c7f + cortex-website#82 B1
 
 **Sequenz:**
 
 | # | Modul | Eingang | Ausgang | Bedingung | Stellschraube | Innenleben |
 |---|---|---|---|---|---|---|
 | 1 | MCP-Face | Tool-Call (stdio) | Aufruf Fassade | — | — | `src/server.py:82` |
-| 1 | REST-Face + App-Host | HTTP `:8930` | Aufruf Fassade, `app/www` | Unit `systemd/cortex-board-api.service` (Symlink nach `~/.config/systemd/user`, `PATH` mit `%h/.local/bin` für `token-usage`) | `CORTEX_BOARD_PORT`, `CORTEX_BOARD_WWW` | `src/api.py:42` |
+| 1 | REST-Face | HTTP `:8930/api/*` | Aufruf Fassade | Unit `systemd/cortex-board-api.service` (Symlink nach `~/.config/systemd/user`, `PATH` mit `%h/.local/bin` für `token-usage`) | `CORTEX_BOARD_PORT` | `src/api.py::app` |
 | 2 | Fassade | Board-Operation | Backend-Instanz | — | `BOARD_BACKEND` | `src/tickets_source.py:49` |
 | 3 | GitHub-Backend (Default) | Operation | Issue in `NG-Bullseye/cortex` via `gh` | `BOARD_BACKEND=github` | `src/config.py:306` | `src/github_backend.py:88` |
 | 3 | Markdown-Backend (Legacy) | Operation | `.md`-Datei | `BOARD_BACKEND=markdown` | `CORTEX_TICKETS_DIR` | `src/backend.py:63` |
@@ -65,7 +65,7 @@
 
 | Modul | Eingang | Ausgang | Bedingung | Stellschraube | Innenleben |
 |---|---|---|---|---|---|
-| Quota-API (Stand 2026-11-10, pma#333) | `GET /api/quota` | Tokens je Verbraucher (`token-usage report --days 7 --json`, 5 min Prozess-Cache) + RAM/Swap je Registry-Dienst (`systemctl show` je scope; Template-Units `x@.service` über `systemctl list-units 'x@*.service'` auf Instanzen aufgelöst und summiert; `/proc/meminfo`); Titel aus `~/repos/monitor-mcp/registry.yaml`, nicht zugeordnete Sessions mit `title` = Agent-Name aus token-usage (`agent`), sonst cwd | je Request; Fehler 502 `token_usage_failed`/`systemctl_failed` | `MONITOR_REGISTRY` | `src/quota.py:157`, `src/api.py:92` |
+| Quota-API (Stand 2026-11-10, pma#333) | `GET /api/quota` | Tokens je Verbraucher (`token-usage report --days 7 --json`, 5 min Prozess-Cache) + RAM/Swap je Registry-Dienst (`systemctl show` je scope; Template-Units `x@.service` über `systemctl list-units 'x@*.service'` auf Instanzen aufgelöst und summiert; `/proc/meminfo`); Titel aus `~/repos/monitor-mcp/registry.yaml`, nicht zugeordnete Sessions mit `title` = Agent-Name aus token-usage (`agent`), sonst cwd | je Request; Fehler 502 `token_usage_failed`/`systemctl_failed` | `MONITOR_REGISTRY` | `src/quota.py:157`, `src/api.py::quota_view` |
 | Archivierung erledigter Tickets | Markdown-Board | `archive/` | `maintenance-board-mirror.timer` 05:00 (`--board cortex`) | — | `src/tools/archive_done_tickets.py:327` |
 
 Verifiziert 2026-10-27: 12/12 Zellen treffen (1 berichtigt). Findings→Todoist-Mirror entfernt 2026-12-22 (todo#30). Token-Usage-Sampler (Timer, `token_usage.py`, `/api/token-usage`, Monitoring-Seite) 2026-11-09 entfernt, ersetzt durch Quota-API (pma#333).

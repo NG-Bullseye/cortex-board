@@ -1,7 +1,7 @@
 [project]
 name = "cortex-board"
 version = "1.0.0"
-description = "Cortex Kanban board — FastMCP server (for Claude) + FastAPI (REST + Ionic app host), projected live from ~/cortex/docs/tickets/*.md"
+description = "Cortex Kanban board — FastMCP server (for Claude) + FastAPI (REST), projected live from ~/cortex/docs/tickets/*.md"
 requires-python = ">=3.10"
 dependencies = [
     "mcp>=1.2,<2",

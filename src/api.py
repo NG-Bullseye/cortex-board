@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cortex Board REST API + app host.
+Cortex Board REST API.
 
 The board is projected *live* from ~/cortex/docs/tickets/*.md (Leo's "Ein Board"
 / einzige Ticket-Wahrheit). There is no separate JSON store on the read path
@@ -11,7 +11,6 @@ Endpoints (v2):
     GET  /api/board              -> whole board, projected from docs/tickets
     GET  /api/board/{column}     -> one column {column, rev, count, tickets}
     GET  /api/quota              -> tokens per consumer + RAM/swap per service (quota.py)
-    GET  /*                      -> the built Ionic app (index.html SPA fallback)
 
 PUT /api/board/{column} is intentionally removed: replacing an entire column
 doesn't fit a per-file source. The write path lives in the MCP (server.py) and
@@ -27,20 +26,14 @@ import os
 import time
 import uuid
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import JSONResponse
 
 import quota
 import tickets_source as ts
 
 log = logging.getLogger("cortex-board.api")
-
-# The Ionic app now lives in-repo at app/ and builds to app/www — served from
-# here at the same origin. Repo-relative, so it survives a move / disaster recovery.
-WWW = Path(os.environ.get("CORTEX_BOARD_WWW", str(Path(__file__).resolve().parent.parent / "app" / "www")))
 
 @asynccontextmanager
 async def _lifespan(_app):
@@ -49,14 +42,6 @@ async def _lifespan(_app):
 
 
 app = FastAPI(title="Cortex Board API", version="2.0", lifespan=_lifespan)
-
-# Dev convenience: `ionic serve` (:8100) -> API (:8930) is cross-origin.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 
 @app.get("/api/healthz")
@@ -70,6 +55,8 @@ def healthz() -> dict:
     }
 
 
+# DEAD-SUSPECT pma#336 2026-12-25: /api/board* and /api/scan-board* lost their only caller,
+# the Ionic app (cortex-website#82 B1). Calls stay visible in the uvicorn access log (journal).
 @app.get("/api/board")
 def board() -> dict:
     return ts.read_board()
@@ -109,20 +96,6 @@ def quota_view(request: Request):
     log.info(json.dumps({"route": "/api/quota", "trace_id": trace_id, "status": status,
                          "error": body.get("error"), "ms": round((time.monotonic() - t0) * 1000)}))
     return JSONResponse(body, status_code=status, headers={"X-Trace-Id": trace_id})
-
-
-# ---- Static: serve the built Ionic app with SPA fallback --------------------
-@app.get("/{full_path:path}")
-def spa(full_path: str):
-    if full_path == "api" or full_path.startswith("api/"):
-        raise HTTPException(status_code=404, detail="unknown api route")
-    target = WWW / full_path
-    if full_path and target.is_file():
-        return FileResponse(target)
-    index = WWW / "index.html"
-    if not index.is_file():
-        raise HTTPException(status_code=503, detail=f"app not built at {WWW}")
-    return FileResponse(index)
 
 
 if __name__ == "__main__":

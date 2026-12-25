@@ -1,5 +1,5 @@
 [Unit]
-Description=Cortex Board REST API (Kanban board for the Ionic/Capacitor app)
+Description=Cortex Board REST API (board and quota, JSON only)
 After=network.target
 
 [Service]
