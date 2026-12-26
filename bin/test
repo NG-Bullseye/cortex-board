@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Whole suite: every test file under tests/ as a script (.venv has no pytest). Exit 0 = green.
+set -u
+cd "$(dirname "$0")/.." || exit 2
+export PYTHONDONTWRITEBYTECODE=1
+mapfile -t files < <(find tests -type f \( -name 'test_*.py' -o -name 'smoketest_*.py' \) | sort)
+[ "${#files[@]}" -gt 0 ] || { echo "no tests found"; exit 1; }
+red=0
+for f in "${files[@]}"; do
+  echo "== $f"
+  timeout 120 .venv/bin/python "$f" || { echo "RED $f"; red=$((red + 1)); }
+done
+echo "${#files[@]} files, $red red"
+[ "$red" -eq 0 ]
