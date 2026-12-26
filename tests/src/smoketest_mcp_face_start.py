@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(str(Path(__file__).resolve()).rsplit("/tests/", 1)[0])
 PY = ROOT / ".venv" / "bin" / "python"
 
 

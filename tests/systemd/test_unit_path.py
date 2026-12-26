@@ -2,7 +2,7 @@
 """cortex-website#41: the repo unit exists and puts ~/.local/bin (token-usage) on PATH."""
 from pathlib import Path
 
-UNIT = Path(__file__).resolve().parent.parent / "systemd" / "cortex-board-api.service"
+UNIT = Path(str(Path(__file__).resolve()).rsplit("/tests/", 1)[0]) / "systemd" / "cortex-board-api.service"
 
 
 def test_unit_path() -> None:

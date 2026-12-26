@@ -26,7 +26,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(str(Path(__file__).resolve()).rsplit("/tests/", 1)[0] + "/tests")
 REPO = HERE.parent
 
 FIXTURE_TICKETS = {

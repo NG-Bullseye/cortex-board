@@ -13,7 +13,7 @@ from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp())
 os.environ["CORTEX_BOARD_LOG_DIR"] = str(TMP / "logdir")
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 import server  # noqa: E402
 
