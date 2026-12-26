@@ -31,7 +31,7 @@
 
 **Nebenläufigkeit.** `GET /api/quota` läuft je Request neben den Board-Routen und liefert Tokens je Verbraucher (`token-usage report`, 5 min Cache) und RAM/Swap je Dienst aus `monitor-cli registry`.
 
-## Deep Modules — Ticket lesen/schreiben → Board projizieren
+## Deep Modules — Issues lesen → Board projizieren
 
 > Stand 2026-11-30 · geprüft gegen a931aa5
 
