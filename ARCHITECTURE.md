@@ -41,7 +41,7 @@
 
 **Schicht 3, Backends.** Das GitHub-Backend schreibt Issues in `NG-Bullseye/cortex` über `gh` und ist die Quelle der Wahrheit. Das Markdown-Backend (Legacy, `.md`-Dateien) bleibt wählbar.
 
-**Nebenläufigkeit.** `GET /api/quota` läuft je Request neben den Board-Routen und liefert Tokens je Verbraucher (`token-usage report`, 5 min Cache) und RAM/Swap je Dienst aus `~/repos/monitor-mcp/registry.yaml`. Der Timer `maintenance-board-mirror.timer` (Unit im maintenance-Repo) fährt um 05:00 die Archivierung erledigter Markdown-Tickets.
+**Nebenläufigkeit.** `GET /api/quota` läuft je Request neben den Board-Routen und liefert Tokens je Verbraucher (`token-usage report`, 5 min Cache) und RAM/Swap je Dienst aus `monitor-cli registry`. Der Timer `maintenance-board-mirror.timer` (Unit im maintenance-Repo) fährt um 05:00 die Archivierung erledigter Markdown-Tickets.
 
 ## Deep Modules — Ticket lesen/schreiben → Board projizieren
 
@@ -65,7 +65,7 @@
 
 | Modul | Eingang | Ausgang | Bedingung | Stellschraube | Innenleben |
 |---|---|---|---|---|---|
-| Quota-API (Stand 2026-11-10, pma#333) | `GET /api/quota` | Tokens je Verbraucher (`token-usage report --days 7 --json`, 5 min Prozess-Cache) + RAM/Swap je Registry-Dienst (`systemctl show` je scope; Template-Units `x@.service` über `systemctl list-units 'x@*.service'` auf Instanzen aufgelöst und summiert; `/proc/meminfo`); Titel aus `~/repos/monitor-mcp/registry.yaml`, nicht zugeordnete Sessions mit `title` = Agent-Name aus token-usage (`agent`), sonst cwd | je Request; Fehler 502 `token_usage_failed`/`systemctl_failed` | `MONITOR_REGISTRY` | `src/quota.py:157`, `src/api.py::quota_view` |
+| Quota-API (Stand 2026-11-10, pma#333) | `GET /api/quota` | Tokens je Verbraucher (`token-usage report --days 7 --json`, 5 min Prozess-Cache) + RAM/Swap je Registry-Dienst (`systemctl show` je scope; Template-Units `x@.service` über `systemctl list-units 'x@*.service'` auf Instanzen aufgelöst und summiert; `/proc/meminfo`); Dienste und Titel aus `monitor-cli registry --fields title,unit,scope` (2026-12-26, maintenance#31), nicht zugeordnete Sessions mit `title` = Agent-Name aus token-usage (`agent`), sonst cwd | je Request; Fehler 502 `token_usage_failed`/`systemctl_failed`/`registry_unreadable` | — | `src/quota.py::report`, `src/api.py::quota_view` |
 | Archivierung erledigter Tickets | Markdown-Board | `archive/` | `maintenance-board-mirror.timer` 05:00 (`--board cortex`), Units `systemd/maintenance-board-mirror.{service,timer}` (Symlinks nach `~/.config/systemd/user`) | — | `src/tools/archive_done_tickets.py:327` |
 
 Verifiziert 2026-10-27: 12/12 Zellen treffen (1 berichtigt). Findings→Todoist-Mirror entfernt 2026-12-22 (todo#30). Token-Usage-Sampler (Timer, `token_usage.py`, `/api/token-usage`, Monitoring-Seite) 2026-11-09 entfernt, ersetzt durch Quota-API (pma#333).

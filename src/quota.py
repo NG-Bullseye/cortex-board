@@ -6,28 +6,23 @@ One facade: `report() -> dict` (contract of GET /api/quota). Errors raise
 - Tokens: the one measurement `token-usage report --days 7 --json` (monitor-mcp
   CLI facade), cached in-process for TOKEN_TTL_S because a run takes ~20 s;
   warmed at API startup, a stale cache is served and refreshed in the background.
-- Memory: cgroup `MemoryCurrent`/`MemorySwapCurrent` of every service in
-  ~/repos/monitor-mcp/registry.yaml with a `unit:`, one `systemctl show` per
-  scope (user/system); templates (`x@.service`) summed over their instances;
-  host totals from /proc/meminfo.
-- Titles always come from registry.yaml.
+- Memory: cgroup `MemoryCurrent`/`MemorySwapCurrent` of every registry service
+  with a `unit:`, one `systemctl show` per scope (user/system); templates
+  (`x@.service`) summed over their instances; host totals from /proc/meminfo.
+- Services and titles always come from `monitor-cli registry` (monitor-mcp).
 """
 from __future__ import annotations
 
 import json
 import logging
-import os
 import subprocess
 import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import yaml
-
 DAYS = 7
 TOKEN_TTL_S = 300
-REGISTRY = Path(os.environ.get("MONITOR_REGISTRY", str(Path.home() / "repos/monitor-mcp/registry.yaml")))
 MEMINFO = Path("/proc/meminfo")
 UNIT_NOTE = "neu = input+output+cache_write (ohne cache_read) · gesamt = neu + cache_read"
 
@@ -53,10 +48,11 @@ def _run(cmd: list[str], code: str) -> str:
 
 
 def _services() -> dict:
+    out = _run(["monitor-cli", "registry", "--fields", "title,unit,scope"], "registry_unreadable")
     try:
-        return yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))["services"]
-    except (OSError, yaml.YAMLError, KeyError, TypeError) as exc:
-        raise QuotaError("registry_unreadable", f"{REGISTRY}: {exc}") from exc
+        return json.loads(out)["services"]
+    except (json.JSONDecodeError, KeyError, TypeError) as exc:
+        raise QuotaError("registry_unreadable", f"monitor-cli registry output: {exc}") from exc
 
 
 def _fetch_tokens() -> dict:
