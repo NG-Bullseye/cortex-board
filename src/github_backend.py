@@ -7,7 +7,7 @@ Status mapping uses dedicated `status:*` labels so the existing label taxonomy
 (WD, bug, layer-*, …) is untouched. One issue carries exactly one status label;
 issues without a status label default to the "new" column.
 
-BoardBackend contract — same return shapes as MarkdownBackend:
+Return shapes:
     read_board()   -> {columns, source, <col>: {column,rev,count,tickets[...]}}
                       card = {id,title,description,next_step}
     read_column()  -> one <col> dict
@@ -278,7 +278,7 @@ class GitHubBackend:
     def _path(issue_number: int) -> str:
         return f"gh:{issue_number}"
 
-    # ---- BoardBackend: read -------------------------------------------------
+    # ---- Read ----------------------------------------------------------------
 
     def read_board(self) -> dict:
         cfg = self.config
@@ -320,7 +320,7 @@ class GitHubBackend:
             raise KeyError(column)
         return self.read_board()[column]
 
-    # ---- BoardBackend: mutations --------------------------------------------
+    # ---- Mutations -----------------------------------------------------------
 
     def add_ticket(self, title: str, description: str = "", next_step: str = "") -> dict:
         title = title.strip()

@@ -2,19 +2,14 @@
 """
 Cortex Board REST API.
 
-The board is projected *live* from ~/cortex/docs/tickets/*.md (Leo's "Ein Board"
-/ einzige Ticket-Wahrheit). There is no separate JSON store on the read path
-anymore — every GET re-reads the .md files.
+The board is projected live from the GitHub Issues of NG-Bullseye/cortex
+(github_backend.py); this face is read-only.
 
 Endpoints (v2):
     GET  /api/healthz            -> {"ok": true, "columns": [...], "source": "..."}
-    GET  /api/board              -> whole board, projected from docs/tickets
+    GET  /api/board              -> whole board
     GET  /api/board/{column}     -> one column {column, rev, count, tickets}
     GET  /api/quota              -> tokens per consumer + RAM/swap per service (quota.py)
-
-PUT /api/board/{column} is intentionally removed: replacing an entire column
-doesn't fit a per-file source. The write path lives in the MCP (server.py) and
-edits individual .md files (status change, add, remove).
 
 Run:  uvicorn api:app --host 0.0.0.0 --port ${CORTEX_BOARD_PORT:-8930}
 """
@@ -31,9 +26,11 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 import quota
-import tickets_source as ts
+from config import GITHUB_CORTEX_BOARD
+from github_backend import GitHubBackend
 
 log = logging.getLogger("cortex-board.api")
+board_backend = GitHubBackend(GITHUB_CORTEX_BOARD)
 
 @asynccontextmanager
 async def _lifespan(_app):
@@ -48,8 +45,8 @@ app = FastAPI(title="Cortex Board API", version="2.0", lifespan=_lifespan)
 def healthz() -> dict:
     return {
         "ok": True,
-        "columns": list(ts.COLUMNS),
-        "source": str(ts.TICKETS_DIR),
+        "columns": list(GITHUB_CORTEX_BOARD.columns),
+        "source": f"github:{GITHUB_CORTEX_BOARD.github_repo}",
     }
 
 
@@ -57,13 +54,13 @@ def healthz() -> dict:
 # the Ionic app (cortex-website#82 B1). Calls stay visible in the uvicorn access log (journal).
 @app.get("/api/board")
 def board() -> dict:
-    return ts.read_board()
+    return board_backend.read_board()
 
 
 @app.get("/api/board/{column}")
 def column(column: str) -> dict:
     try:
-        return ts.read_column(column)
+        return board_backend.read_column(column)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"unknown column {column!r}")
 

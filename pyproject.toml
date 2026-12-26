@@ -1,10 +1,9 @@
 [project]
 name = "cortex-board"
 version = "1.0.0"
-description = "Cortex Kanban board — FastMCP server (for Claude) + FastAPI (REST), projected live from ~/cortex/docs/tickets/*.md"
+description = "Cortex Kanban board — FastAPI (REST), projected live from GitHub Issues"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.2,<2",
     "fastapi>=0.110",
     "uvicorn>=0.27",
 ]
@@ -15,7 +14,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
-py-modules = ["config", "backend", "tickets_source", "server", "api", "quota"]
+py-modules = ["config", "github_backend", "api", "quota"]
 
 [tool.pytest.ini_options]
 # no .pytest_cache in the repo root (builder-agent#11)
