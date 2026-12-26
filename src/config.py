@@ -5,9 +5,8 @@ the generic engine so a second board (different columns, ids, status vocabulary,
 storage dir) is just another `BoardConfig` instance.
 
 Phase 1 of the libboard rework (T-2): this only *separates* the cortex constants
-from the engine; it does not change a single value. `CORTEX_BOARD` and
-`CORTEX_SCAN_BOARD` carry exactly the values that used to live as module globals
-in tickets_source.py.
+from the engine; it does not change a single value. `CORTEX_BOARD` carries
+exactly the values that used to live as module globals in tickets_source.py.
 """
 from __future__ import annotations
 
@@ -29,14 +28,13 @@ class BoardConfig:
     column_to_status: dict[str, str]
     file_re: re.Pattern
     default_column: str  # column a ticket lands in when its status is unknown
-    id_prefix: str  # prefix of a fresh auto-numbered id, e.g. "T" / "SC"
+    id_prefix: str  # prefix of a fresh auto-numbered id, e.g. "T"
     # which dirs to also scan for *used* ids when picking the next free number
     # (relative globs against tickets_dir); cortex tickets also reserve archive/.
     extra_id_globs: tuple[str, ...] = field(default_factory=tuple)
     # dir-prefix globs (relative to tickets_dir) where a ticket by id may also
     # live (e.g. the cortex archive); `{id}` is filled in at lookup time.
     archive_find_globs: tuple[str, ...] = field(default_factory=tuple)
-    reserved_ids: frozenset[str] = field(default_factory=frozenset)
     # which files to glob when projecting the board, and what to drop from them.
     iter_glob: str = "*.md"
     excluded_names: frozenset[str] = field(default_factory=frozenset)
@@ -65,10 +63,6 @@ class BoardConfig:
 # ---- Default cortex board (docs/tickets) ------------------------------------
 _TICKETS_DIR = Path(os.environ.get(
     "CORTEX_TICKETS_DIR", Path.home() / "cortex" / "docs" / "tickets"
-))
-
-_SCAN_TICKETS_DIR = Path(os.environ.get(
-    "CORTEX_SCAN_TICKETS_DIR", Path.home() / "cortex" / "docs" / "scan-tickets"
 ))
 
 _STATUS_TO_COLUMN = {
@@ -102,30 +96,6 @@ CORTEX_BOARD = BoardConfig(
     iter_glob="*.md",
     excluded_names=frozenset({"INDEX.md", "README.md"}),
     excluded_prefixes=("EXECUTION_PLAN_", "RUNBOOK_"),
-)
-
-
-# ---- SYSTEMSCANN board (docs/scan-tickets, SC-NN findings) ------------------
-CORTEX_SCAN_BOARD = BoardConfig(
-    tickets_dir=_SCAN_TICKETS_DIR,
-    columns=("new", "open", "resolved"),
-    status_to_column={
-        "new": "new",
-        "open": "open",
-        "resolved": "resolved",
-        "done": "resolved",
-        "closed": "resolved",
-    },
-    column_to_status={
-        "new": "new",
-        "open": "open",
-        "resolved": "resolved",
-    },
-    file_re=re.compile(r"^(?P<id>SC-\d+[A-Za-z]?)_(?P<slug>.+)\.md$"),
-    default_column="new",
-    id_prefix="SC",
-    reserved_ids=frozenset({"SC-00"}),  # SC-00 reserved for INDEX
-    iter_glob="SC-*.md",
 )
 
 

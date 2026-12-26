@@ -92,11 +92,6 @@ class MarkdownBackend(BoardBackend):
                 m = num_re.match(p.name)
                 if m:
                     used.add(int(m.group(1)))
-        # reserved ids (e.g. SC-00 for INDEX) are kept out of the pool
-        for rid in cfg.reserved_ids:
-            m = re.match(rf"^{re.escape(prefix)}-(\d+)", rid)
-            if m:
-                used.add(int(m.group(1)))
         n = 1
         while n in used:
             n += 1
@@ -195,7 +190,7 @@ class MarkdownBackend(BoardBackend):
             if any(p.name.startswith(pre) for pre in cfg.excluded_prefixes):
                 continue
             fid = self._id_from_filename(p.name)
-            if fid is None or fid in cfg.reserved_ids:
+            if fid is None:
                 continue
             out.append(p)
         return sorted(out, key=lambda p: p.name)

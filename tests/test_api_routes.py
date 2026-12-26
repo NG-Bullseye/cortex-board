@@ -28,6 +28,13 @@ def test_healthz_answers_json():
     assert response.json()["ok"] is True
 
 
+def test_scan_board_is_gone():
+    client = TestClient(api.app)
+    for path in ("/api/scan-board", "/api/scan-board/open"):
+        assert client.get(path).status_code == 404, path
+    assert not [k for k in client.get("/api/healthz").json() if k.startswith("scan_")]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

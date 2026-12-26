@@ -269,10 +269,6 @@ class GitHubBackend:
             m = num_re.match(tid)
             if m:
                 used.add(int(m.group(1)))
-        for rid in cfg.reserved_ids:
-            m = num_re.match(rid)
-            if m:
-                used.add(int(m.group(1)))
         n = 1
         while n in used:
             n += 1

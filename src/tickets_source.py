@@ -20,10 +20,6 @@ straightened on the fly into the four-column flow):
     done / DONE / closed / ✅ / 🟢   -> done
     wont-do / hw-block / parked      -> backlog (parked bucket)
 
-SYSTEMSCANN board: ~/cortex/docs/scan-tickets/SC-NN_slug.md
-    Columns: new / open / resolved
-    **Status:** new | open | resolved
-
 --- T-2 Phase 1 ---
 This module is now a thin facade over `config.BoardConfig` + `backend.BoardBackend`.
 The cortex-specific knobs (columns, status maps, id schema, paths, md regexes)
@@ -37,7 +33,7 @@ from __future__ import annotations
 import json
 import os
 
-from config import CORTEX_BOARD, CORTEX_SCAN_BOARD
+from config import CORTEX_BOARD
 from backend import MarkdownBackend
 
 
@@ -58,13 +54,10 @@ def _make_board():
 
 # ---- Backend instances ------------------------------------------------------
 _board = _make_board()
-_scan = MarkdownBackend(CORTEX_SCAN_BOARD)
 
 # ---- Backward-compatible module globals (server.py / api.py read these) -----
 TICKETS_DIR = CORTEX_BOARD.tickets_dir
-SCAN_TICKETS_DIR = CORTEX_SCAN_BOARD.tickets_dir
 COLUMNS = CORTEX_BOARD.columns
-SCAN_COLUMNS = CORTEX_SCAN_BOARD.columns
 
 
 # ---- Ticket board (delegates to the markdown backend) -----------------------
@@ -99,27 +92,7 @@ def remove_ticket(ticket_id: str) -> dict:
     return _board.remove_ticket(ticket_id)
 
 
-# ---- SYSTEMSCANN board ------------------------------------------------------
-def read_scan_board() -> dict:
-    return _scan.read_board()
-
-
-def read_scan_column(column: str) -> dict:
-    return _scan.read_column(column)
-
-
-def add_scan_ticket(title: str, description: str = "", next_step: str = "") -> dict:
-    return _scan.add_ticket(title, description, next_step)
-
-
-def move_scan_ticket(ticket_id: str, to_column: str) -> dict:
-    return _scan.move_ticket(ticket_id, to_column)
-
-
 if __name__ == "__main__":
     b = read_board()
     print(json.dumps({c: b[c]["count"] for c in b["columns"]}))
     print(f"source: {b['source']}")
-    sb = read_scan_board()
-    print(json.dumps({c: sb[c]["count"] for c in sb["columns"]}))
-    print(f"scan source: {sb['source']}")

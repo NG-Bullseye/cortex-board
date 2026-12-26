@@ -35,7 +35,7 @@
 
 **Thema und Überblick.** cortex-board ist das Ticket-Board des Hauses: Claude liest und schreibt Tickets, das Board projiziert sie aus genau einem Backend. Zwei Faces rufen eine Fassade, die Fassade wählt ein Backend; daneben laufen Quota-Ansicht und ein Timer-Pflegelauf. Drei Schichten: Faces, Fassade, Backends.
 
-**Schicht 1, Faces.** `src/server.py` ist das MCP-Face (FastMCP `board`, stdio) für Claude-Sessions. `src/api.py` ist das REST-Face auf `:8930` (Unit `cortex-board-api.service`), liefert nur `/api/*` und keine Seite (cortex-website#82); `/api/board*` und `/api/scan-board*` sind ohne Aufrufer und als `DEAD-SUSPECT` markiert. Keines der Faces kennt ein Backend. Log-Rotation von `server.log` (2026-12-24, maintenance#16): über 1 MiB nach `server.log.<YYYYmmdd-HHMMSS>[.n]`, gelöscht nur nach Alter (`SLOG_RETAIN_DAYS`, Default 91, nie unter 90).
+**Schicht 1, Faces.** `src/server.py` ist das MCP-Face (FastMCP `board`, stdio) für Claude-Sessions. `src/api.py` ist das REST-Face auf `:8930` (Unit `cortex-board-api.service`), liefert nur `/api/*` und keine Seite (cortex-website#82); `/api/board*` ist ohne Aufrufer und als `DEAD-SUSPECT` markiert; das SYSTEMSCANN-Board (`/api/scan-board*`, MCP-Tools `*_scan_*`) ist seit 2026-12-26 entfernt (maintenance#31). Keines der Faces kennt ein Backend. Log-Rotation von `server.log` (2026-12-24, maintenance#16): über 1 MiB nach `server.log.<YYYYmmdd-HHMMSS>[.n]`, gelöscht nur nach Alter (`SLOG_RETAIN_DAYS`, Default 91, nie unter 90).
 
 **Schicht 2, Fassade.** `src/tickets_source.py` hält Modul-Globals und Signaturen, die für jedes Backend gleich sind. `_make_board` baut beim ersten Zugriff das Backend nach `BOARD_BACKEND` (Default `github`) mit der `BoardConfig` aus `src/config.py`.
 

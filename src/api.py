@@ -50,12 +50,10 @@ def healthz() -> dict:
         "ok": True,
         "columns": list(ts.COLUMNS),
         "source": str(ts.TICKETS_DIR),
-        "scan_columns": list(ts.SCAN_COLUMNS),
-        "scan_source": str(ts.SCAN_TICKETS_DIR),
     }
 
 
-# DEAD-SUSPECT pma#336 2026-12-25: /api/board* and /api/scan-board* lost their only caller,
+# DEAD-SUSPECT pma#336 2026-12-25: /api/board* lost their only caller,
 # the Ionic app (cortex-website#82 B1). Calls stay visible in the uvicorn access log (journal).
 @app.get("/api/board")
 def board() -> dict:
@@ -68,19 +66,6 @@ def column(column: str) -> dict:
         return ts.read_column(column)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"unknown column {column!r}")
-
-
-@app.get("/api/scan-board")
-def scan_board() -> dict:
-    return ts.read_scan_board()
-
-
-@app.get("/api/scan-board/{column}")
-def scan_column(column: str) -> dict:
-    try:
-        return ts.read_scan_column(column)
-    except KeyError:
-        raise HTTPException(status_code=404, detail=f"unknown scan column {column!r}")
 
 
 @app.get("/api/quota")

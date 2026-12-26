@@ -4,8 +4,8 @@ T-2 Phase 1 characterization test — proves the BoardConfig + MarkdownBackend
 refactor is byte-identical to the pre-refactor tickets_source.py.
 
 Strategy: a single driver script (`_driver.py`) runs the full ticket lifecycle
-(read -> add -> get -> move -> update -> remove) plus the scan board against a
-*temp* tickets dir (via CORTEX_TICKETS_DIR / CORTEX_SCAN_TICKETS_DIR env), and
+(read -> add -> get -> move -> update -> remove) against a
+*temp* tickets dir (via CORTEX_TICKETS_DIR env), and
 emits a canonical JSON snapshot of every return value AND the resulting on-disk
 file contents. We run that driver twice in isolated subprocesses:
 
@@ -53,12 +53,6 @@ FIXTURE_TICKETS = {
     "EXECUTION_PLAN_x.md": "# plan\n\nshould be ignored\n",
 }
 
-FIXTURE_SCAN = {
-    "SC-1_scan_finding.md": "# SC-1 — Scan Finding\n\n**Status:** open\n\nan open scan.\n",
-    "SC-3_resolved_scan.md": "# SC-3 — Resolved Scan\n\n**Status:** resolved\n\ndone scan.\n",
-    "SC-00_INDEX.md": "# SC-00 — INDEX\n\n**Status:** new\n\nindex, ignored.\n",
-}
-
 ARCHIVE_TICKETS = {
     "archive/2026-01/T-1_old_done.md": "# T-1 — Old Done\n\n**Status:** done\n\narchived.\n",
 }
@@ -86,15 +80,10 @@ def _norm_path(d):
 def snap_board():
     return ts.read_board()
 
-def snap_scan():
-    return ts.read_scan_board()
-
 result = {}
 # 1. initial projection
 result["board_initial"] = snap_board()
-result["scan_initial"] = snap_scan()
 result["read_column_new"] = ts.read_column("new")
-result["read_scan_column_open"] = ts.read_scan_column("open")
 
 # 2. add (next id should be T-3: T-1 archived, T-2 parked, T-5/9/12 used)
 add = ts.add_ticket("Brand New Task", description="ctx here", next_step="do x")
@@ -114,26 +103,18 @@ result["move_existing"] = _norm_path(ts.move_ticket("T-12", "done"))
 result["update"] = _norm_path(ts.update_ticket(new_id, title="Renamed Task"))
 result["board_after_moves"] = snap_board()
 
-# 6. scan board mutations
-sadd = ts.add_scan_ticket("New Scan", description="scan ctx")
-result["scan_add"] = {k: (os.path.basename(v) if k == "path" else v) for k, v in sadd.items()}
-result["scan_move"] = _norm_path(ts.move_scan_ticket("SC-1", "resolved"))
-result["scan_after"] = snap_scan()
-
-# 7. remove
+# 6. remove
 result["remove"] = _norm_path(ts.remove_ticket(new_id))
 result["board_after_remove"] = snap_board()
 
-# 8. dump every file content on disk (relative paths), so MD format is compared
+# 7. dump every file content on disk (relative paths), so MD format is compared
 files = {}
-for base_env in ("CORTEX_TICKETS_DIR", "CORTEX_SCAN_TICKETS_DIR"):
-    root = os.environ[base_env]
-    for dp, _dn, fns in os.walk(root):
-        for fn in fns:
-            p = os.path.join(dp, fn)
-            rel = base_env + ":" + os.path.relpath(p, root)
-            with open(p, encoding="utf-8") as f:
-                files[rel] = f.read()
+root = os.environ["CORTEX_TICKETS_DIR"]
+for dp, _dn, fns in os.walk(root):
+    for fn in fns:
+        p = os.path.join(dp, fn)
+        with open(p, encoding="utf-8") as f:
+            files[os.path.relpath(p, root)] = f.read()
 result["files"] = files
 
 print(json.dumps(result, sort_keys=True, ensure_ascii=False))
@@ -169,16 +150,13 @@ def _materialize(root: Path, files: dict[str, str]) -> None:
 
 def _run(mod_name: str) -> dict:
     tdir = Path(tempfile.mkdtemp(prefix="board_t_"))
-    sdir = Path(tempfile.mkdtemp(prefix="board_s_"))
     try:
         _materialize(tdir, FIXTURE_TICKETS)
         _materialize(tdir, ARCHIVE_TICKETS)
-        _materialize(sdir, FIXTURE_SCAN)
         driver = REPO / "tests" / "_driver_tmp.py"
         driver.write_text(DRIVER, encoding="utf-8")
         env = dict(os.environ)
         env["CORTEX_TICKETS_DIR"] = str(tdir)
-        env["CORTEX_SCAN_TICKETS_DIR"] = str(sdir)
         # Default-Backend ist github (tickets_source.py:50) — ohne diese Zeile legt der
         # Driver echte Issues in NG-Bullseye/cortex an (#1216/#1217, 29.09.).
         env["BOARD_BACKEND"] = "markdown"
@@ -194,7 +172,6 @@ def _run(mod_name: str) -> dict:
         return json.loads(proc.stdout)
     finally:
         shutil.rmtree(tdir, ignore_errors=True)
-        shutil.rmtree(sdir, ignore_errors=True)
         (REPO / "tests" / "_driver_tmp.py").unlink(missing_ok=True)
 
 
@@ -287,7 +264,6 @@ def main() -> int:
     if o == n:
         print("OK: new facade byte-identical to original tickets_source")
         print(f"  board columns: {[ (c, new['board_initial'][c]['count']) for c in new['board_initial']['columns'] ]}")
-        print(f"  scan columns:  {[ (c, new['scan_initial'][c]['count']) for c in new['scan_initial']['columns'] ]}")
         print(f"  files compared: {len(new['files'])}")
         return 0
 
