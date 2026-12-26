@@ -1,0 +1,14 @@
+[Unit]
+Description=Board-Housekeeping — erledigte cortex-Tickets archivieren (kein Todoist-Spiegel mehr, todo#30)
+Documentation=file://%h/repos/cortex-board/src/tools/archive_done_tickets.py
+
+[Service]
+EnvironmentFile=-%h/cortex/.env
+Type=oneshot
+WorkingDirectory=%h/repos/cortex-board
+# Seit 2026-12-08 (Leo, NG-Bullseye/todo#30: nur drei Boards in Todoist) kein Todoist-Spiegel mehr;
+# die Unit committet nur noch erledigte cortex-Tickets nach archive/<YYYY-MM>/ (push develop).
+# Befunde bleiben im Store state/findings.json.
+Environment=PYTHONPYCACHEPREFIX=%h/.cache/maintenance/pycache
+ExecStart=%h/repos/cortex-board/.venv/bin/python src/tools/archive_done_tickets.py --board cortex
+TimeoutStartSec=600
