@@ -11,6 +11,7 @@ One facade: `report() -> dict` (contract of GET /api/quota). Errors raise
   (`x@.service`) summed over their instances; host totals from /proc/meminfo.
 - Services and titles always come from `monitor-cli registry` (monitor-mcp).
 
+Docs: /terminal/docs/oberflaechen/board/
 Live: /terminal/quota
 """
 from __future__ import annotations
