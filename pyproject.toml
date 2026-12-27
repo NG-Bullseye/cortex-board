@@ -19,3 +19,7 @@ py-modules = ["config", "github_backend", "api", "quota"]
 [tool.pytest.ini_options]
 # no .pytest_cache in the repo root (builder-agent#11)
 addopts = "-p no:cacheprovider"
+
+[tool.uv]
+# Supply chain: new package versions wait 7 days (same value as ~/.config/uv/uv.toml).
+exclude-newer = "7 days"
