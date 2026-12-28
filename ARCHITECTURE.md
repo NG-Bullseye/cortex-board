@@ -71,10 +71,10 @@ Weiteres: Betrieb in `README.md`.
 <!-- services:begin -->
 ## Aktive Services
 
-> Stand 2026-12-22 00:11 · generiert von `~/repos/maintenance/bin/repo_inventory.py` (Skill `repo-inventar`), nicht von Hand editieren
+> Stand 2026-12-29 00:13 · generiert von `~/repos/maintenance/bin/repo_inventory.py` (Skill `repo-inventar`), nicht von Hand editieren
 
 | Art | Name | Wofür | Zustand | Zuletzt benutzt |
 |---|---|---|---|---|
-| unit | `cortex-board-api.service` | Cortex Board REST API (Kanban board for the Ionic/Capacitor app) | läuft | 2026-12-14 07:43 |
+| unit | `cortex-board-api.service` | Cortex Board REST API (board and quota, JSON only) | läuft | 2026-12-26 22:41 |
 
 <!-- services:end -->
